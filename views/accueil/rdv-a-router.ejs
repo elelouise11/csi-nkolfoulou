@@ -1,0 +1,30 @@
+<div class="page-header">
+  <h1>Réservations en ligne à router</h1>
+  <span class="badge badge-warning"><%= rdvs.length %> en attente</span>
+</div>
+
+<div class="alert alert-info">
+  ℹ️ Ces rendez-vous ont été réservés en ligne par les patients. Vérifiez la disponibilité réelle des médecins avant de les router, pour éviter toute confirmation erronée.
+</div>
+
+<div class="card">
+  <% if (rdvs.length === 0) { %>
+    <p class="empty-state">Aucune réservation en attente de routage. 👍</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Téléphone</th><th>Service</th><th>Date souhaitée</th><th>Motif</th><th></th></tr></thead>
+      <tbody>
+        <% rdvs.forEach(rdv => { %>
+          <tr>
+            <td><%= rdv.prenom_patient %> <%= rdv.nom_patient %></td>
+            <td><%= rdv.telephone_patient || '-' %></td>
+            <td><%= rdv.service_nom || '-' %></td>
+            <td><%= new Date(rdv.date_heure).toLocaleString('fr-FR') %></td>
+            <td style="max-width:250px"><%= rdv.motif %></td>
+            <td><a href="/accueil/rendez-vous/<%= rdv.id %>/router" class="btn btn-primary btn-sm">Router →</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

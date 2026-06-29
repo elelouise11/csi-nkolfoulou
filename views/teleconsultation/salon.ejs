@@ -1,0 +1,56 @@
+<div class="page-header">
+  <h1>Téléconsultation</h1>
+  <span class="badge badge-info">Salon : <%= salonCode %></span>
+</div>
+
+<div id="statutConnexion" class="statut-connexion statut-attente">Initialisation...</div>
+
+<div class="teleconsultation-layout">
+  <div class="video-panel">
+    <video id="videoLocal" autoplay muted playsinline class="video-local"></video>
+    <video id="videoRemote" autoplay playsinline class="video-remote"></video>
+    <div class="video-controls">
+      <button id="btnMicro" class="btn btn-outline" onclick="toggleMicro()">🎙️ Micro</button>
+      <button id="btnCamera" class="btn btn-outline" onclick="toggleCamera()">📷 Caméra</button>
+      <button class="btn btn-danger" onclick="terminerConsultation()">📵 Terminer</button>
+    </div>
+  </div>
+  <div class="chat-panel">
+    <div class="chat-messages" id="chatMessages"></div>
+    <form id="chatForm" onsubmit="envoyerMessage(event)">
+      <input type="text" id="chatInput" class="form-control" placeholder="Votre message..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary">Envoyer</button>
+    </form>
+  </div>
+</div>
+
+<style>
+.statut-connexion {
+  padding: 0.6rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem;
+  margin-bottom: 1rem; font-weight: 500;
+}
+.statut-attente { background: #FFFBEB; color: #975A16; }
+.statut-connecte { background: #F0FFF4; color: #276749; }
+.statut-erreur { background: #FFF0F0; color: #C53030; }
+.replis-video {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  background: rgba(17,17,17,0.92); color: #fff; padding: 2rem;
+}
+.chat-msg { margin-bottom: 0.75rem; font-size: 0.88rem; }
+.chat-msg strong { color: var(--primary); }
+.chat-msg-heure { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; }
+.chat-msg-local strong { color: var(--accent); }
+.chat-msg-systeme { font-style: italic; color: var(--text-muted); font-size: 0.8rem; }
+</style>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/teleconsultation.js"></script>
+<script>
+  const SALON_CODE = '<%= salonCode %>';
+  const TELECONSULTATION_ID = <%= typeof teleconsultationId !== 'undefined' && teleconsultationId ? teleconsultationId : 'null' %>;
+  const UTILISATEUR_NOM = '<%= utilisateurConnecte ? utilisateurConnecte.prenom + " " + utilisateurConnecte.nom : "Visiteur" %>';
+  const UTILISATEUR_ROLE = '<%= utilisateurConnecte ? utilisateurConnecte.role : "patient" %>';
+  const UTILISATEUR_ID = <%= utilisateurConnecte ? utilisateurConnecte.id : 'null' %>;
+  initialiserTeleconsultation(SALON_CODE, UTILISATEUR_NOM, UTILISATEUR_ROLE, UTILISATEUR_ID, TELECONSULTATION_ID);
+</script>

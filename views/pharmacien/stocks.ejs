@@ -1,0 +1,49 @@
+<div class="page-header">
+  <h1>Gestion des stocks</h1>
+  <a href="/pharmacien/medicaments" class="btn btn-outline">+ Nouveau médicament</a>
+</div>
+
+<div class="card">
+  <form action="/pharmacien/stocks" method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Rechercher un médicament..." value="<%= recherche %>" />
+    <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+  </form>
+
+  <% if (medicaments.length === 0) { %>
+    <p class="empty-state">Aucun médicament trouvé.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Nom</th><th>Forme</th><th>Stock</th><th>Seuil</th><th>Prix unit.</th><th>Statut</th><th>Ajuster</th></tr></thead>
+      <tbody>
+        <% medicaments.forEach(m => { %>
+          <tr>
+            <td><%= m.nom %></td>
+            <td><%= m.forme || '-' %> <%= m.dosage || '' %></td>
+            <td><%= m.quantite_stock %> <%= m.unite %></td>
+            <td><%= m.seuil_alerte %></td>
+            <td><%= Number(m.prix_unitaire).toLocaleString('fr-FR') %> FCFA</td>
+            <td>
+              <% if (m.quantite_stock <= m.seuil_alerte) { %>
+                <span class="badge badge-danger">⚠️ Stock bas</span>
+              <% } else { %>
+                <span class="badge badge-success">OK</span>
+              <% } %>
+            </td>
+            <td>
+              <form action="/pharmacien/stocks/<%= m.id %>/ajuster" method="POST" class="inline-form">
+                <select name="type_mouvement" class="form-control form-control-sm">
+                  <option value="entree">+ Entrée</option>
+                  <option value="sortie">- Sortie</option>
+                  <option value="perte">- Perte</option>
+                  <option value="ajustement">= Ajuster à</option>
+                </select>
+                <input type="number" name="quantite" class="form-control form-control-sm" style="width:70px" min="0" required />
+                <button type="submit" class="btn btn-outline btn-sm">OK</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

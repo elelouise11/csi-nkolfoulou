@@ -1,0 +1,37 @@
+<div class="page-header">
+  <h1>Utilisateurs</h1>
+  <a href="/admin/utilisateurs/nouveau" class="btn btn-primary">+ Nouvel utilisateur</a>
+</div>
+
+<div class="card">
+  <form action="/admin/utilisateurs" method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Rechercher par nom, prénom ou email..." value="<%= recherche %>" />
+    <select name="role" class="form-control" style="max-width:200px" onchange="this.form.submit()">
+      <option value="">Tous les rôles</option>
+      <% ['administrateur','medecin','infirmier','laborantin','pharmacien','accueil','patient'].forEach(r => { %>
+        <option value="<%= r %>" <%= roleFiltre === r ? 'selected' : '' %>><%= roleLabels[r] %></option>
+      <% }) %>
+    </select>
+    <button type="submit" class="btn btn-primary">🔍</button>
+  </form>
+
+  <% if (utilisateurs.length === 0) { %>
+    <p class="empty-state">Aucun utilisateur trouvé.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead>
+      <tbody>
+        <% utilisateurs.forEach(u => { %>
+          <tr>
+            <td><%= u.prenom %> <%= u.nom %></td>
+            <td><%= u.email %></td>
+            <td><span class="badge badge-<%= u.role %>"><%= roleLabels[u.role] %></span></td>
+            <td><span class="badge badge-<%= u.statut === 'actif' ? 'success' : 'danger' %>"><%= u.statut %></span></td>
+            <td><%= u.derniere_connexion ? new Date(u.derniere_connexion).toLocaleString('fr-FR') : 'Jamais' %></td>
+            <td><a href="/admin/utilisateurs/<%= u.id %>" class="btn btn-ghost btn-sm">Gérer →</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

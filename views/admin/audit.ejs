@@ -1,0 +1,40 @@
+<div class="page-header"><h1>Journal d'audit</h1></div>
+
+<div class="card">
+  <h2>🔐 Connexions récentes</h2>
+  <% if (connexions.length === 0) { %><p class="empty-state">Aucune connexion enregistrée.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Utilisateur</th><th>Email tenté</th><th>Statut</th><th>IP</th><th>Date</th></tr></thead>
+      <tbody>
+        <% connexions.forEach(c => { %>
+          <tr>
+            <td><%= c.nom ? c.prenom + ' ' + c.nom : '-' %></td>
+            <td><%= c.email_tentative %></td>
+            <td><span class="badge badge-<%= c.succes ? 'success' : 'danger' %>"><%= c.succes ? 'Succès' : 'Échec' %></span></td>
+            <td><%= c.adresse_ip || '-' %></td>
+            <td><%= new Date(c.date_connexion).toLocaleString('fr-FR') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>📝 Modifications récentes</h2>
+  <% if (modifications.length === 0) { %><p class="empty-state">Aucune modification enregistrée.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Utilisateur</th><th>Table</th><th>Action</th><th>Date</th></tr></thead>
+      <tbody>
+        <% modifications.forEach(m => { %>
+          <tr>
+            <td><%= m.nom ? m.prenom + ' ' + m.nom : 'Système' %></td>
+            <td><%= m.table_concernee %></td>
+            <td><span class="badge badge-info"><%= m.action %></span></td>
+            <td><%= new Date(m.created_at).toLocaleString('fr-FR') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

@@ -1,0 +1,26 @@
+<div class="page-header"><h1>Résultats à valider</h1></div>
+
+<div class="card">
+  <% if (examens.length === 0) { %>
+    <p class="empty-state">Aucun résultat en attente de validation.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Examen</th><th>Résultat</th><th>Critique</th><th></th></tr></thead>
+      <tbody>
+        <% examens.forEach(e => { %>
+          <tr>
+            <td><%= e.prenom %> <%= e.nom %> (<%= e.numero_dossier %>)</td>
+            <td><%= e.type_nom || 'Examen' %></td>
+            <td style="max-width:300px"><%= e.resultat %></td>
+            <td><% if (e.resultat_critique) { %><span class="badge badge-danger">⚠️ Critique</span><% } else { %>-<% } %></td>
+            <td>
+              <form action="/laborantin/examens/<%= e.id %>/valider" method="POST" style="display:inline">
+                <button type="submit" class="btn btn-success btn-sm">✅ Valider</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

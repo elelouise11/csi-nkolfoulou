@@ -1,0 +1,34 @@
+<div class="page-header"><h1>Suivi — <%= hospitalisation.prenom %> <%= hospitalisation.nom %></h1></div>
+
+<div class="card">
+  <h2>Informations</h2>
+  <div class="info-list">
+    <div class="info-row"><span>N° Dossier</span><strong><%= hospitalisation.numero_dossier %></strong></div>
+    <div class="info-row"><span>Chambre / Lit</span><strong><%= hospitalisation.chambre_numero ? 'Ch.' + hospitalisation.chambre_numero + ' / Lit ' + hospitalisation.lit_numero : '-' %></strong></div>
+    <div class="info-row"><span>Motif</span><strong><%= hospitalisation.motif_hospitalisation %></strong></div>
+    <div class="info-row"><span>Date admission</span><strong><%= new Date(hospitalisation.date_admission).toLocaleString('fr-FR') %></strong></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Ajouter une note de suivi</h2>
+  <form action="/infirmier/hospitalisations/<%= hospitalisation.id %>/suivi" method="POST">
+    <div class="form-group">
+      <textarea name="note" class="form-control" rows="3" placeholder="Évolution, soins prodigués, observations..." required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Ajouter la note</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Historique des suivis</h2>
+  <% if (suivis.length === 0) { %>
+    <p class="empty-state">Aucune note de suivi.</p>
+  <% } else { %>
+    <ul class="simple-list">
+      <% suivis.forEach(s => { %>
+        <li><strong><%= new Date(s.created_at).toLocaleString('fr-FR') %></strong> — <%= s.prenom %> <%= s.nom %><br><%= s.note %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>

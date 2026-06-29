@@ -1,0 +1,49 @@
+<div class="page-header"><h1>Tableau de bord administrateur</h1></div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">👥</span><div><span class="stat-value"><%= stats.utilisateurs %></span><span class="stat-label">Utilisateurs actifs</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🏥</span><div><span class="stat-value"><%= stats.patients %></span><span class="stat-label">Patients enregistrés</span></div></div>
+  <div class="stat-card"><span class="stat-icon">📅</span><div><span class="stat-value"><%= stats.rdvJour %></span><span class="stat-label">RDV aujourd'hui</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🩺</span><div><span class="stat-value"><%= stats.consultationsMois %></span><span class="stat-label">Consultations ce mois</span></div></div>
+  <div class="stat-card"><span class="stat-icon">💰</span><div><span class="stat-value"><%= Number(stats.recettesMois).toLocaleString('fr-FR') %></span><span class="stat-label">FCFA encaissés ce mois</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🛏️</span><div><span class="stat-value"><%= stats.hospitalises %></span><span class="stat-label">Patients hospitalisés</span></div></div>
+  <div class="stat-card"><span class="stat-icon">⚠️</span><div><span class="stat-value"><%= stats.stockAlerte %></span><span class="stat-label">Alertes stock pharmacie</span></div></div>
+</div>
+
+<div class="dashboard-grid" style="margin-top:1.5rem">
+  <div class="card">
+    <h2>Répartition du personnel</h2>
+    <% if (repartitionRoles.length === 0) { %>
+      <p class="empty-state">Aucune donnée.</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% repartitionRoles.forEach(r => { %>
+          <li><span class="badge badge-<%= r.role %>"><%= roleLabels[r.role] %></span> — <%= r.total %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>Services les plus demandés (ce mois)</h2>
+    <% if (servicesPopulaires.length === 0) { %>
+      <p class="empty-state">Aucune donnée.</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% servicesPopulaires.forEach(s => { %>
+          <li><%= s.nom %> — <strong><%= s.total %></strong> RDV</li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Accès rapide</h2>
+  <div style="display:flex; gap:1rem; flex-wrap:wrap">
+    <a href="/admin/utilisateurs/nouveau" class="btn btn-primary">+ Nouvel utilisateur</a>
+    <a href="/admin/statistiques" class="btn btn-outline">📈 Voir les statistiques</a>
+    <a href="/admin/audit" class="btn btn-outline">🔍 Journal d'audit</a>
+    <a href="/admin/sauvegardes" class="btn btn-outline">💾 Sauvegardes</a>
+  </div>
+</div>

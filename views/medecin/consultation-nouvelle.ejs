@@ -1,0 +1,84 @@
+<div class="page-header">
+  <h1>Nouvelle consultation — <%= patient.prenom %> <%= patient.nom %></h1>
+</div>
+
+<div class="card">
+  <form action="/medecin/patients/<%= patient.id %>/consultations" method="POST">
+    <% if (rdv) { %><input type="hidden" name="rendez_vous_id" value="<%= rdv.id %>" /><% } %>
+
+    <div class="form-group">
+      <label for="motif">Motif de consultation</label>
+      <textarea id="motif" name="motif" class="form-control" rows="2"><%= rdv ? rdv.motif : '' %></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="diagnostic">Diagnostic</label>
+      <textarea id="diagnostic" name="diagnostic" class="form-control" rows="2" oninput="chargerSuggestions()"></textarea>
+    </div>
+
+    <div id="zoneSuggestions" class="suggestions-box" style="display:none">
+      <strong>💡 Pistes suggérées (à confirmer) :</strong>
+      <ul id="listeSuggestions"></ul>
+    </div>
+
+    <div class="form-group">
+      <label for="traitement_prescrit">Traitement / Conduite à tenir</label>
+      <textarea id="traitement_prescrit" name="traitement_prescrit" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="observations">Observations complémentaires</label>
+      <textarea id="observations" name="observations" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="rendez_vous_suivi_date">Date de RDV de suivi (optionnel)</label>
+        <input type="date" id="rendez_vous_suivi_date" name="rendez_vous_suivi_date" class="form-control" />
+      </div>
+      <div class="form-group" style="display:flex; align-items:flex-end">
+        <label class="radio-label"><input type="checkbox" name="est_teleconsultation" <%= (rdv && rdv.type_rdv === 'teleconsultation') ? 'checked' : '' %> /> Téléconsultation</label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="/medecin/patients/<%= patient.id %>" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary">Enregistrer la consultation</button>
+    </div>
+  </form>
+</div>
+
+<style>
+.suggestions-box { background: #FFFBEB; border: 1px solid #FAD275; border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; font-size: 0.88rem; }
+.suggestions-box ul { margin-top: 0.5rem; padding-left: 1.25rem; }
+</style>
+<script>
+let timeoutId;
+function chargerSuggestions() {
+  clearTimeout(timeoutId);
+  timeoutId = setTimeout(() => {
+    const motif = document.getElementById('motif').value;
+    const diagnostic = document.getElementById('diagnostic').value;
+    if (!motif && !diagnostic) return;
+    fetch(`/medecin/api/suggestion-diagnostic?motif=${encodeURIComponent(motif)}&diagnostic_partiel=${encodeURIComponent(diagnostic)}`)
+      .then(r => r.json())
+      .then(data => {
+        const zone = document.getElementById('zoneSuggestions');
+        const liste = document.getElementById('listeSuggestions');
+        liste.innerHTML = '';
+        if (data.suggestions && data.suggestions.length > 0) {
+          data.suggestions.forEach(s => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            liste.appendChild(li);
+          });
+          zone.style.display = 'block';
+        } else {
+          zone.style.display = 'none';
+        }
+      })
+      .catch(() => {});
+  }, 600);
+}
+document.getElementById('motif').addEventListener('input', chargerSuggestions);
+</script>

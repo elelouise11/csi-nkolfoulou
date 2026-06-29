@@ -1,0 +1,49 @@
+<div class="page-header"><h1>Paramètres vitaux — <%= patient.prenom %> <%= patient.nom %></h1></div>
+
+<div class="fiche-grid">
+  <div class="card">
+    <h2>Nouvelle prise de constantes</h2>
+    <form action="/infirmier/parametres-vitaux/<%= patient.id %>" method="POST">
+      <div class="form-row">
+        <div class="form-group"><label>Température (°C)</label><input type="number" step="0.1" name="temperature" class="form-control" /></div>
+        <div class="form-group"><label>Pouls (bpm)</label><input type="number" name="pouls" class="form-control" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Tension systolique</label><input type="number" name="tension_systolique" class="form-control" /></div>
+        <div class="form-group"><label>Tension diastolique</label><input type="number" name="tension_diastolique" class="form-control" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fréquence respiratoire</label><input type="number" name="frequence_respiratoire" class="form-control" /></div>
+        <div class="form-group"><label>Saturation O2 (%)</label><input type="number" name="saturation_oxygene" class="form-control" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Poids (kg)</label><input type="number" step="0.1" name="poids" class="form-control" /></div>
+        <div class="form-group"><label>Taille (cm)</label><input type="number" step="0.1" name="taille" class="form-control" /></div>
+      </div>
+      <div class="form-group"><label>Glycémie (g/L)</label><input type="number" step="0.01" name="glycemie" class="form-control" /></div>
+      <div class="form-group"><label>Observations</label><textarea name="observations" class="form-control" rows="2"></textarea></div>
+      <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Historique récent</h2>
+    <% if (historique.length === 0) { %>
+      <p class="empty-state">Aucune mesure enregistrée.</p>
+    <% } else { %>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Temp.</th><th>Tension</th><th>Pouls</th></tr></thead>
+        <tbody>
+          <% historique.forEach(h => { %>
+            <tr>
+              <td><%= new Date(h.created_at).toLocaleString('fr-FR') %></td>
+              <td><%= h.temperature ? h.temperature + '°C' : '-' %></td>
+              <td><%= (h.tension_systolique && h.tension_diastolique) ? h.tension_systolique + '/' + h.tension_diastolique : '-' %></td>
+              <td><%= h.pouls ? h.pouls + ' bpm' : '-' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>

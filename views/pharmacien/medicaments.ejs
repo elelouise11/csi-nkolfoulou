@@ -1,0 +1,46 @@
+<div class="page-header"><h1>Catalogue des médicaments</h1></div>
+
+<div class="card">
+  <h2>Ajouter un médicament</h2>
+  <form action="/pharmacien/medicaments" method="POST">
+    <div class="form-row">
+      <div class="form-group"><label>Code</label><input type="text" name="code" class="form-control" /></div>
+      <div class="form-group"><label>Nom <span class="required">*</span></label><input type="text" name="nom" class="form-control" required /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>DCI</label><input type="text" name="dci" class="form-control" /></div>
+      <div class="form-group"><label>Forme</label><input type="text" name="forme" class="form-control" placeholder="Comprimé, sirop..." /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Dosage</label><input type="text" name="dosage" class="form-control" /></div>
+      <div class="form-group"><label>Unité</label><input type="text" name="unite" class="form-control" value="comprimé" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Prix unitaire (FCFA)</label><input type="number" name="prix_unitaire" class="form-control" step="1" min="0" /></div>
+      <div class="form-group"><label>Seuil d'alerte</label><input type="number" name="seuil_alerte" class="form-control" value="10" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Stock initial</label><input type="number" name="quantite_stock" class="form-control" value="0" /></div>
+      <div class="form-group"><label>Fournisseur</label><input type="text" name="fournisseur" class="form-control" /></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter au catalogue</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Catalogue complet (<%= medicaments.length %>)</h2>
+  <table class="data-table">
+    <thead><tr><th>Code</th><th>Nom</th><th>DCI</th><th>Stock</th><th>Prix</th></tr></thead>
+    <tbody>
+      <% medicaments.forEach(m => { %>
+        <tr>
+          <td><%= m.code || '-' %></td>
+          <td><%= m.nom %></td>
+          <td><%= m.dci || '-' %></td>
+          <td><%= m.quantite_stock %></td>
+          <td><%= Number(m.prix_unitaire).toLocaleString('fr-FR') %> FCFA</td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

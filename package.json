@@ -1,0 +1,53 @@
+{
+  "name": "hopital-nkolfoulou",
+  "version": "1.0.0",
+  "description": "Application de dématérialisation des dossiers médicaux - Centre de Santé Intégré (CSI) Nkolfoulou",
+  "main": "app.js",
+  "scripts": {
+    "start": "node scripts/init-render.js && node app.js",
+    "dev": "nodemon app.js",
+    "db:create": "node database/createDatabase.js",
+    "db:migrate": "node database/migrate.js",
+    "db:seed": "node database/seeds/seed.js",
+    "db:reset": "npm run db:migrate && npm run db:seed",
+    "backup": "node utils/backup.js"
+  },
+  "keywords": ["hopital", "csi", "dossier-medical", "nodejs", "postgresql"],
+  "author": "CSI Nkolfoulou",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "connect-pg-simple": "^9.0.1",
+    "pg": "^8.12.0",
+    "ejs": "^3.1.10",
+    "express-ejs-layouts": "^2.5.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "multer": "^1.4.5-lts.1",
+    "express-validator": "^7.2.0",
+    "method-override": "^3.0.0",
+    "connect-flash": "^0.1.1",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0",
+    "helmet": "^7.1.0",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "uuid": "^9.0.1",
+    "qrcode": "^1.5.4",
+    "pdfkit": "^0.15.0",
+    "dayjs": "^1.11.11",
+    "nodemailer": "^6.9.14",
+    "socket.io": "^4.7.5",
+    "crypto-js": "^4.2.0",
+    "express-rate-limit": "^7.4.0",
+    "csv-writer": "^1.6.0",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

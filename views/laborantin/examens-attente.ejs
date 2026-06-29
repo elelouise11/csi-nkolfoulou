@@ -1,0 +1,30 @@
+<div class="page-header"><h1>Examens en attente</h1></div>
+
+<div class="card">
+  <% if (examens.length === 0) { %>
+    <p class="empty-state">Aucun examen en attente.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Examen</th><th>Catégorie</th><th>Prescrit par</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% examens.forEach(e => { %>
+          <tr>
+            <td><%= e.prenom %> <%= e.nom %> (<%= e.numero_dossier %>)</td>
+            <td><%= e.type_nom || 'Examen' %></td>
+            <td><%= e.categorie || '-' %></td>
+            <td><%= e.medecin_nom ? 'Dr. ' + e.medecin_prenom + ' ' + e.medecin_nom : '-' %></td>
+            <td><span class="badge badge-warning"><%= e.statut %></span></td>
+            <td>
+              <% if (e.statut === 'demande') { %>
+                <form action="/laborantin/examens/<%= e.id %>/prendre-en-charge" method="POST" style="display:inline">
+                  <button type="submit" class="btn btn-outline btn-sm">Prendre en charge</button>
+                </form>
+              <% } %>
+              <a href="/laborantin/examens/<%= e.id %>/resultat" class="btn btn-primary btn-sm">Saisir résultat</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

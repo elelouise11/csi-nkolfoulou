@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>CSI Nkolfoulou</title>
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <div class="layout-auth">
+    <div class="auth-panel">
+      <a href="/" class="auth-brand">
+        <span class="brand-mark">CSI</span>
+        <span class="brand-name">Nkolfoulou</span>
+      </a>
+      <% if (messagesErreur && messagesErreur.length > 0) { %>
+        <% messagesErreur.forEach(m => { %><div class="alert alert-danger"><%= m %></div><% }) %>
+      <% } %>
+      <% if (messagesSucces && messagesSucces.length > 0) { %>
+        <% messagesSucces.forEach(m => { %><div class="alert alert-success"><%= m %></div><% }) %>
+      <% } %>
+      <%- body %>
+      <a href="/" class="auth-back">← Retour à l'accueil</a>
+    </div>
+    <div class="auth-visual">
+      <div class="auth-visual-text">
+        <h2>Votre santé, entre de bonnes mains.</h2>
+        <p>Accédez à votre dossier médical, vos ordonnances et vos résultats d'examens à tout moment.</p>
+      </div>
+    </div>
+  </div>
+  <script src="/js/main.js"></script>
+</body>
+</html>

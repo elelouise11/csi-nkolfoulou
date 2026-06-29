@@ -1,0 +1,25 @@
+<div class="page-header"><h1>Paramètres système</h1></div>
+
+<div class="card">
+  <% if (parametres.length === 0) { %>
+    <p class="empty-state">Aucun paramètre configuré.</p>
+  <% } else { %>
+    <% parametres.forEach(p => { %>
+      <form action="/admin/parametres/<%= p.cle %>" method="POST" class="parametre-row">
+        <div class="parametre-info">
+          <strong><%= p.cle %></strong>
+          <small><%= p.description || '' %></small>
+        </div>
+        <input type="text" name="valeur" class="form-control" value="<%= p.valeur %>" />
+        <button type="submit" class="btn btn-outline btn-sm">Enregistrer</button>
+      </form>
+    <% }) %>
+  <% } %>
+</div>
+
+<style>
+.parametre-row { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+.parametre-info { flex: 0 0 280px; display: flex; flex-direction: column; }
+.parametre-info small { color: var(--text-muted); font-size: 0.78rem; }
+.parametre-row .form-control { flex: 1; }
+</style>

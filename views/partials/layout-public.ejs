@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>CSI Nkolfoulou</title>
+  <meta name="description" content="Centre de Santé Intégré de Nkolfoulou — Prenez rendez-vous en ligne, consultez votre dossier médical." />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="layout-public">
+
+  <!-- NAVBAR -->
+  <nav class="navbar-public">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <span class="brand-mark">CSI</span>
+        <span class="brand-name">Nkolfoulou</span>
+      </a>
+      <nav class="navbar-nav">
+        <a href="/#services">Services</a>
+        <a href="/#comment-ca-marche">Comment ça marche</a>
+      </nav>
+      <div class="navbar-links">
+        <a href="/reservation/motif" class="btn btn-primary btn-sm">📅 Prendre rendez-vous</a>
+        <% if (utilisateurConnecte) { %>
+          <a href="<%= '/' + utilisateurConnecte.role + '/dashboard' %>" class="btn btn-outline btn-sm">Mon espace</a>
+          <form action="/deconnexion" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+          </form>
+        <% } else { %>
+          <a href="/connexion" class="btn btn-outline btn-sm">Connexion</a>
+          <a href="/inscription" class="btn btn-ghost btn-sm">Créer un compte</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ALERTES FLASH -->
+  <% if (messagesErreur && messagesErreur.length > 0) { %>
+    <div class="container" style="margin-top:1rem">
+      <% messagesErreur.forEach(m => { %><div class="alert alert-danger"><%= m %></div><% }) %>
+    </div>
+  <% } %>
+  <% if (messagesSucces && messagesSucces.length > 0) { %>
+    <div class="container" style="margin-top:1rem">
+      <% messagesSucces.forEach(m => { %><div class="alert alert-success"><%= m %></div><% }) %>
+    </div>
+  <% } %>
+
+  <main><%- body %></main>
+
+  <!-- FOOTER -->
+  <footer class="footer-public">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="navbar-brand" style="margin-bottom:1rem">
+            <span class="brand-mark" style="background:rgba(255,255,255,.12);color:#fff">CSI</span>
+            <span class="brand-name" style="color:#fff">Nkolfoulou</span>
+          </div>
+          <p>Centre de Santé Intégré<br>Nkolfoulou, Yaoundé — Cameroun</p>
+          <p style="margin-top:.5rem">📞 +237 6XX XXX XXX</p>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <ul>
+            <li>Médecine générale</li><li>Gynécologie / Maternité</li>
+            <li>Pédiatrie</li><li>Laboratoire</li><li>Cardiologie</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Accès rapide</h4>
+          <ul>
+            <li><a href="/reservation/motif">Prendre rendez-vous</a></li>
+            <li><a href="/connexion">Espace professionnel</a></li>
+            <li><a href="/inscription">Créer un compte patient</a></li>
+          </ul>
+          <h4 style="margin-top:1.25rem">Horaires</h4>
+          <p>Lun–Ven : 07h30–18h00<br>Sam : 07h30–13h00<br>Urgences : 24h/24</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <%= new Date().getFullYear() %> CSI Nkolfoulou — Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+
+  <%- include('chatbot-widget') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>

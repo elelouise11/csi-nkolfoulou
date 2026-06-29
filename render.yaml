@@ -1,0 +1,25 @@
+# Configuration de déploiement automatique sur Render.com
+# Ce fichier dit à Render comment lancer votre application.
+services:
+  - type: web
+    name: csi-nkolfoulou
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: csi-nkolfoulou-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+
+databases:
+  - name: csi-nkolfoulou-db
+    databaseName: csi_nkolfoulou
+    user: csi_admin
+    plan: free

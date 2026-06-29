@@ -1,0 +1,39 @@
+<div class="page-header">
+  <h1>Ordonnance <%= ordonnance.numero_ordonnance %></h1>
+  <span class="badge badge-info"><%= ordonnance.prenom %> <%= ordonnance.nom %></span>
+</div>
+
+<div class="card">
+  <h2>Lignes de prescription</h2>
+  <form action="/pharmacien/ordonnances/<%= ordonnance.id %>/delivrer" method="POST">
+    <table class="data-table">
+      <thead><tr><th>Médicament</th><th>Posologie</th><th>Prescrit</th><th>Déjà délivré</th><th>Stock dispo.</th><th>À délivrer maintenant</th></tr></thead>
+      <tbody>
+        <% lignes.forEach(l => { %>
+          <tr>
+            <td><%= l.medicament_nom || l.designation_libre %></td>
+            <td><%= l.posologie || '-' %></td>
+            <td><%= l.quantite_prescrite %></td>
+            <td><%= l.quantite_delivree %></td>
+            <td><%= l.quantite_stock !== null ? l.quantite_stock : 'N/A (hors catalogue)' %></td>
+            <td>
+              <input type="number" name="quantite_delivree[<%= l.id %>]" class="form-control form-control-sm"
+                min="0" max="<%= Math.max(0, l.quantite_prescrite - l.quantite_delivree) %>"
+                value="<%= Math.max(0, l.quantite_prescrite - l.quantite_delivree) %>" style="width:90px" />
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div class="form-actions">
+      <a href="/pharmacien/ordonnances" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary">Confirmer la délivrance</button>
+    </div>
+  </form>
+
+  <% if (ordonnance.observations) { %>
+    <div class="alert alert-info" style="margin-top:1.5rem">
+      <strong>Observations du médecin :</strong> <%= ordonnance.observations %>
+    </div>
+  <% } %>
+</div>

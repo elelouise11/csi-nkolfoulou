@@ -1,0 +1,65 @@
+<div class="page-header">
+  <h1>Nouvelle ordonnance — <%= patient.prenom %> <%= patient.nom %></h1>
+</div>
+
+<div class="card">
+  <form action="/medecin/patients/<%= patient.id %>/ordonnances" method="POST">
+    <div id="lignesOrdonnance">
+      <div class="ligne-ordonnance">
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Médicament (catalogue)</label>
+            <select name="medicament_id" class="form-control">
+              <option value="">-- Hors catalogue --</option>
+              <% medicaments.forEach(m => { %>
+                <option value="<%= m.id %>"><%= m.nom %> (<%= m.dosage %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ou désignation libre</label>
+            <input type="text" name="designation" class="form-control" placeholder="Nom du médicament" />
+          </div>
+          <div class="form-group">
+            <label>Quantité</label>
+            <input type="number" name="quantite" class="form-control" min="1" value="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Posologie</label>
+            <input type="text" name="posologie" class="form-control" placeholder="Ex : 1 comprimé matin et soir" />
+          </div>
+          <div class="form-group">
+            <label>Durée du traitement</label>
+            <input type="text" name="duree" class="form-control" placeholder="Ex : 7 jours" />
+          </div>
+        </div>
+        <hr class="section-divider" />
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-outline btn-sm" onclick="ajouterLigne()">+ Ajouter un médicament</button>
+
+    <div class="form-group" style="margin-top:1.5rem">
+      <label>Observations</label>
+      <textarea name="observations" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="/medecin/patients/<%= patient.id %>" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary">Générer l'ordonnance (PDF)</button>
+    </div>
+  </form>
+</div>
+
+<style>.form-row-3 { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 1rem; }</style>
+<script>
+function ajouterLigne() {
+  const conteneur = document.getElementById('lignesOrdonnance');
+  const premiereLigne = conteneur.querySelector('.ligne-ordonnance');
+  const nouvelleLigne = premiereLigne.cloneNode(true);
+  nouvelleLigne.querySelectorAll('input, select').forEach(el => { el.value = el.name === 'quantite' ? '1' : ''; });
+  conteneur.appendChild(nouvelleLigne);
+}
+</script>

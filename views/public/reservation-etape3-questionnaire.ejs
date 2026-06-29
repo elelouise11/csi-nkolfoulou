@@ -1,0 +1,38 @@
+<section class="reservation-section">
+  <div class="container container-narrow">
+    <nav class="res-stepper">
+      <div class="res-step done"><span class="res-step-num">✓</span>Motif</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Service</div>
+      <div class="res-step active"><span class="res-step-num">3</span>Questions</div>
+      <div class="res-step"><span class="res-step-num">4</span>Créneau</div>
+      <div class="res-step"><span class="res-step-num">5</span>Confirmation</div>
+    </nav>
+    <div class="res-card">
+      <h1 class="res-card-title">Questions spécifiques</h1>
+      <p class="res-card-subtitle">Ces informations permettront au médecin de préparer votre consultation. <span class="service-tag"><%= service.nom %></span></p>
+      <form action="/reservation/questionnaire" method="POST">
+        <% questions.forEach(q => { %>
+          <div class="form-group">
+            <label for="q_<%= q.id %>"><%= q.question %></label>
+            <% if (q.type === 'oui_non') { %>
+              <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="<%= q.id %>" value="oui" /> Oui</label>
+                <label class="radio-label"><input type="radio" name="<%= q.id %>" value="non" /> Non</label>
+              </div>
+            <% } else if (q.type === 'nombre') { %>
+              <input type="number" id="q_<%= q.id %>" name="<%= q.id %>" class="form-control" min="0" />
+            <% } else if (q.type === 'date') { %>
+              <input type="date" id="q_<%= q.id %>" name="<%= q.id %>" class="form-control" />
+            <% } else { %>
+              <input type="text" id="q_<%= q.id %>" name="<%= q.id %>" class="form-control" placeholder="Votre réponse..." />
+            <% } %>
+          </div>
+        <% }) %>
+        <div class="res-actions">
+          <a href="/reservation/motif" class="btn btn-ghost">← Retour</a>
+          <button type="submit" class="btn btn-primary">Continuer →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

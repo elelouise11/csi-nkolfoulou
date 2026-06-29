@@ -1,0 +1,80 @@
+<div class="page-header"><h1>Affectations temporaires de rôle</h1></div>
+
+<div class="alert alert-info">
+  ℹ️ Permet d'attribuer temporairement un rôle/service à un utilisateur (ex : un médecin remplace un confrère absent du jour X à Y). Pendant la période, le remplaçant peut consulter et traiter les patients du service concerné.
+</div>
+
+<div class="card">
+  <h2>Nouvelle affectation</h2>
+  <form action="/admin/affectations" method="POST">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Utilisateur à affecter <span class="required">*</span></label>
+        <select name="utilisateur_id" class="form-control" required>
+          <option value="">-- Choisir --</option>
+          <% utilisateurs.forEach(u => { %>
+            <option value="<%= u.id %>"><%= u.prenom %> <%= u.nom %> (<%= roleLabels[u.role] %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Remplace (optionnel)</label>
+        <select name="remplace_utilisateur_id" class="form-control">
+          <option value="">-- Aucun remplacement spécifique --</option>
+          <% utilisateurs.forEach(u => { %>
+            <option value="<%= u.id %>"><%= u.prenom %> <%= u.nom %> (<%= roleLabels[u.role] %>)</option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Rôle temporaire <span class="required">*</span></label>
+        <select name="role_temporaire" class="form-control" required>
+          <option value="medecin">Médecin</option>
+          <option value="infirmier">Infirmier(ère)</option>
+          <option value="laborantin">Laborantin</option>
+          <option value="pharmacien">Pharmacien</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Motif</label>
+        <input type="text" name="motif" class="form-control" placeholder="Ex : congé maladie du médecin titulaire" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Du <span class="required">*</span></label><input type="datetime-local" name="date_debut" class="form-control" required /></div>
+      <div class="form-group"><label>Au <span class="required">*</span></label><input type="datetime-local" name="date_fin" class="form-control" required /></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Créer l'affectation</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Affectations en cours / passées</h2>
+  <% if (affectations.length === 0) { %>
+    <p class="empty-state">Aucune affectation enregistrée.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Affecté</th><th>Remplace</th><th>Rôle</th><th>Période</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% affectations.forEach(a => { %>
+          <tr>
+            <td><%= a.utilisateur_prenom %> <%= a.utilisateur_nom %></td>
+            <td><%= a.remplace_nom ? a.remplace_prenom + ' ' + a.remplace_nom : '-' %></td>
+            <td><span class="badge badge-<%= a.role_temporaire %>"><%= roleLabels[a.role_temporaire] %></span></td>
+            <td><%= new Date(a.date_debut).toLocaleString('fr-FR') %> → <%= new Date(a.date_fin).toLocaleString('fr-FR') %></td>
+            <td><span class="badge badge-<%= a.actif ? 'success' : 'danger' %>"><%= a.actif ? 'Active' : 'Annulée' %></span></td>
+            <td>
+              <% if (a.actif) { %>
+                <form action="/admin/affectations/<%= a.id %>/annuler" method="POST" style="display:inline">
+                  <button type="submit" class="btn btn-ghost btn-sm">Annuler</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

@@ -1,0 +1,29 @@
+<div class="page-header"><h1>Saisir un résultat</h1></div>
+
+<div class="card">
+  <div class="info-list" style="margin-bottom:1.5rem">
+    <div class="info-row"><span>Patient</span><strong><%= examen.prenom %> <%= examen.nom %> (<%= examen.numero_dossier %>)</strong></div>
+    <div class="info-row"><span>Examen</span><strong><%= examen.type_nom || 'Examen' %></strong></div>
+    <% if (examen.valeurs_normales) { %>
+      <div class="info-row"><span>Valeurs normales</span><strong><%= examen.valeurs_normales %></strong></div>
+    <% } %>
+  </div>
+
+  <form action="/laborantin/examens/<%= examen.id %>/resultat" method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Résultat <span class="required">*</span></label>
+      <textarea name="resultat" class="form-control" rows="5" required><%= examen.resultat || '' %></textarea>
+    </div>
+    <div class="form-group">
+      <label class="radio-label"><input type="checkbox" name="resultat_critique" /> ⚠️ Résultat critique / anormal (alerte le médecin)</label>
+    </div>
+    <div class="form-group">
+      <label>Fichier joint (PDF, image — résultat scanné, radio, etc.)</label>
+      <input type="file" name="fichier_resultat" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+    </div>
+    <div class="form-actions">
+      <a href="/laborantin/examens" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary">Enregistrer le résultat</button>
+    </div>
+  </form>
+</div>

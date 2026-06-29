@@ -1,0 +1,49 @@
+<h1>Connexion</h1>
+<p class="auth-sub">Accédez à votre espace personnel.</p>
+
+<% if (typeof sessionExpiree !== 'undefined' && sessionExpiree) { %>
+  <div class="alert alert-warning">Session expirée — veuillez vous reconnecter.</div>
+<% } %>
+
+<form action="/connexion" method="POST" novalidate>
+  <div class="form-group">
+    <label for="email">Adresse email</label>
+    <input type="email" id="email" name="email" class="form-control" placeholder="votre@email.com" required autocomplete="email" />
+  </div>
+  <div class="form-group">
+    <label for="mot_de_passe">Mot de passe</label>
+    <div class="input-with-toggle">
+      <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" placeholder="••••••••" required autocomplete="current-password" />
+      <button type="button" class="toggle-password" onclick="togglePwd('mot_de_passe',this)">👁️</button>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+</form>
+
+<div class="auth-links">
+  <p>Pas encore de compte ? <a href="/inscription">Créer un compte patient</a></p>
+</div>
+
+<details class="demo-accounts">
+  <summary>Comptes de démonstration</summary>
+  <div class="demo-grid">
+    <button class="demo-btn" onclick="remplir('admin@csi.cm','Admin1234!')"><strong>Administrateur</strong><span>admin@csi.cm</span></button>
+    <button class="demo-btn" onclick="remplir('medecin@csi.cm','Medecin1234!')"><strong>Médecin</strong><span>medecin@csi.cm</span></button>
+    <button class="demo-btn" onclick="remplir('accueil@csi.cm','Accueil1234!')"><strong>Accueil</strong><span>accueil@csi.cm</span></button>
+    <button class="demo-btn" onclick="remplir('patient@csi.cm','Patient1234!')"><strong>Patient</strong><span>patient@csi.cm</span></button>
+    <button class="demo-btn" onclick="remplir('pharmacien@csi.cm','Pharmacien1234!')"><strong>Pharmacien</strong><span>pharmacien@csi.cm</span></button>
+    <button class="demo-btn" onclick="remplir('laborantin@csi.cm','Laborantin1234!')"><strong>Laborantin</strong><span>laborantin@csi.cm</span></button>
+  </div>
+</details>
+
+<script>
+function togglePwd(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁️' : '🙈';
+}
+function remplir(email, mdp) {
+  document.getElementById('email').value = email;
+  document.getElementById('mot_de_passe').value = mdp;
+}
+</script>

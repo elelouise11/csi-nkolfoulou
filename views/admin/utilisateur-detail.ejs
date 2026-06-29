@@ -1,0 +1,86 @@
+<div class="page-header">
+  <h1><%= utilisateur.prenom %> <%= utilisateur.nom %></h1>
+  <span class="badge badge-<%= utilisateur.role %>"><%= roleLabels[utilisateur.role] %></span>
+</div>
+
+<div class="fiche-grid">
+  <div class="card">
+    <h2>Informations</h2>
+    <div class="info-list">
+      <div class="info-row"><span>Email</span><strong><%= utilisateur.email %></strong></div>
+      <div class="info-row"><span>Téléphone</span><strong><%= utilisateur.telephone || '-' %></strong></div>
+      <div class="info-row"><span>Matricule</span><strong><%= utilisateur.matricule || '-' %></strong></div>
+      <div class="info-row"><span>Créé le</span><strong><%= new Date(utilisateur.created_at).toLocaleDateString('fr-FR') %></strong></div>
+      <div class="info-row"><span>Dernière connexion</span><strong><%= utilisateur.derniere_connexion ? new Date(utilisateur.derniere_connexion).toLocaleString('fr-FR') : 'Jamais' %></strong></div>
+      <% if (['medecin','infirmier','laborantin'].includes(utilisateur.role)) { %>
+        <div class="info-row"><span>Disponibilité</span><strong><span class="badge badge-<%= utilisateur.disponible ? 'success' : 'danger' %>"><%= utilisateur.disponible ? 'Disponible' : 'Indisponible (absent)' %></span></strong></div>
+      <% } %>
+      <% if (utilisateur.mot_de_passe_clair_temp) { %>
+        <div class="info-row"><span>Dernier mot de passe défini</span><strong><%= utilisateur.mot_de_passe_clair_temp %></strong></div>
+      <% } %>
+    </div>
+
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem">
+      <form action="/admin/utilisateurs/<%= utilisateur.id %>/reinitialiser-mdp" method="POST" onsubmit="return confirm('Réinitialiser le mot de passe de cet utilisateur (valeur aléatoire) ?')">
+        <button type="submit" class="btn btn-outline btn-sm">🔑 Réinitialiser (auto)</button>
+      </form>
+      <% if (['medecin','infirmier','laborantin'].includes(utilisateur.role)) { %>
+        <form action="/admin/utilisateurs/<%= utilisateur.id %>/toggle-disponibilite" method="POST">
+          <button type="submit" class="btn btn-outline btn-sm"><%= utilisateur.disponible ? '🚫 Marquer absent' : '✅ Marquer disponible' %></button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Modifier les informations générales</h2>
+    <form action="/admin/utilisateurs/<%= utilisateur.id %>" method="POST">
+      <div class="form-row">
+        <div class="form-group"><label>Nom</label><input type="text" name="nom" class="form-control" value="<%= utilisateur.nom %>" required /></div>
+        <div class="form-group"><label>Prénom</label><input type="text" name="prenom" class="form-control" value="<%= utilisateur.prenom %>" required /></div>
+      </div>
+      <div class="form-group"><label>Téléphone</label><input type="tel" name="telephone" class="form-control" value="<%= utilisateur.telephone || '' %>" /></div>
+      <% if (['medecin','infirmier','laborantin'].includes(utilisateur.role)) { %>
+        <div class="form-row">
+          <div class="form-group"><label>Service</label>
+            <select name="service_id" class="form-control">
+              <option value="">--</option>
+              <% services.forEach(s => { %><option value="<%= s.id %>" <%= utilisateur.service_id === s.id ? 'selected' : '' %>><%= s.nom %></option><% }) %>
+            </select>
+          </div>
+          <div class="form-group"><label>Spécialité</label><input type="text" name="specialite" class="form-control" value="<%= utilisateur.specialite || '' %>" /></div>
+        </div>
+      <% } %>
+      <div class="form-group">
+        <label>Statut</label>
+        <select name="statut" class="form-control">
+          <option value="actif" <%= utilisateur.statut === 'actif' ? 'selected' : '' %>>Actif</option>
+          <option value="inactif" <%= utilisateur.statut === 'inactif' ? 'selected' : '' %>>Inactif</option>
+          <option value="suspendu" <%= utilisateur.statut === 'suspendu' ? 'selected' : '' %>>Suspendu</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>🔐 Modifier le mot de passe (valeur exacte)</h2>
+    <p class="card-subtitle">Définissez vous-même le mot de passe réel de cet utilisateur.</p>
+    <form action="/admin/utilisateurs/<%= utilisateur.id %>/mot-de-passe-manuel" method="POST">
+      <div class="form-group">
+        <label>Nouveau mot de passe <span class="required">*</span></label>
+        <input type="text" name="nouveau_mot_de_passe" class="form-control" minlength="6" required placeholder="Saisir le mot de passe exact" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Définir ce mot de passe</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>✉️ Modifier email / matricule</h2>
+    <form action="/admin/utilisateurs/<%= utilisateur.id %>/infos-sensibles" method="POST">
+      <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" value="<%= utilisateur.email %>" required /></div>
+      <div class="form-group"><label>Matricule</label><input type="text" name="matricule" class="form-control" value="<%= utilisateur.matricule || '' %>" /></div>
+      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+    </form>
+  </div>
+</div>

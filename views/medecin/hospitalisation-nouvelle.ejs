@@ -1,0 +1,24 @@
+<div class="page-header"><h1>Hospitaliser — <%= patient.prenom %> <%= patient.nom %></h1></div>
+
+<div class="card">
+  <form action="/medecin/patients/<%= patient.id %>/hospitalisations" method="POST">
+    <div class="form-group">
+      <label>Motif d'hospitalisation <span class="required">*</span></label>
+      <textarea name="motif_hospitalisation" class="form-control" rows="3" required></textarea>
+    </div>
+    <div class="form-group">
+      <label>Lit disponible <span class="required">*</span></label>
+      <select name="lit_id" class="form-control" required>
+        <option value="">-- Choisir un lit --</option>
+        <% lits.forEach(l => { %>
+          <option value="<%= l.id %>">Chambre <%= l.chambre_numero %> (<%= l.type_chambre %>) — Lit <%= l.numero %></option>
+        <% }) %>
+      </select>
+      <% if (lits.length === 0) { %><small class="form-hint" style="color:var(--danger)">Aucun lit disponible actuellement.</small><% } %>
+    </div>
+    <div class="form-actions">
+      <a href="/medecin/patients/<%= patient.id %>" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary" <%= lits.length === 0 ? 'disabled' : '' %>>Confirmer l'hospitalisation</button>
+    </div>
+  </form>
+</div>

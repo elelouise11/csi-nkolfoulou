@@ -1,0 +1,29 @@
+<div class="page-header"><h1>Hospitalisations</h1></div>
+
+<div class="card">
+  <% if (hospitalisations.length === 0) { %>
+    <p class="empty-state">Aucune hospitalisation suivie.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Chambre/Lit</th><th>Admission</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% hospitalisations.forEach(h => { %>
+          <tr>
+            <td><%= h.prenom %> <%= h.nom %> (<%= h.numero_dossier %>)</td>
+            <td><%= h.chambre_numero ? 'Ch.' + h.chambre_numero + ' / Lit ' + h.lit_numero : '-' %></td>
+            <td><%= new Date(h.date_admission).toLocaleDateString('fr-FR') %></td>
+            <td><span class="badge badge-<%= h.statut === 'en_cours' ? 'warning' : 'success' %>"><%= h.statut %></span></td>
+            <td>
+              <% if (h.statut === 'en_cours') { %>
+                <form action="/medecin/hospitalisations/<%= h.id %>/sortie" method="POST" onsubmit="return confirm('Confirmer la sortie de ce patient ?')" style="display:inline-flex; gap:0.4rem">
+                  <input type="text" name="diagnostic_sortie" class="form-control form-control-sm" placeholder="Diagnostic de sortie" />
+                  <button type="submit" class="btn btn-outline btn-sm">Sortie</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

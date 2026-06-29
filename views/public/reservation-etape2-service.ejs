@@ -1,0 +1,40 @@
+<section class="reservation-section">
+  <div class="container container-narrow">
+    <nav class="res-stepper">
+      <div class="res-step done"><span class="res-step-num">✓</span>Motif</div>
+      <div class="res-step active"><span class="res-step-num">2</span>Service</div>
+      <div class="res-step"><span class="res-step-num">3</span>Questions</div>
+      <div class="res-step"><span class="res-step-num">4</span>Créneau</div>
+      <div class="res-step"><span class="res-step-num">5</span>Confirmation</div>
+    </nav>
+    <div class="res-card">
+      <h1 class="res-card-title">Service suggéré</h1>
+      <p class="res-card-subtitle">Motif saisi : <em>"<%= motif %>"</em></p>
+      <% if (urgent) { %>
+        <div class="alert alert-danger">⚠️ <strong>Situation potentiellement urgente.</strong> Si votre état est grave, rendez-vous directement aux urgences.</div>
+      <% } %>
+      <% if (serviceDetecte) { %>
+        <div class="service-suggestion">
+          <span class="service-tag">✅ Service recommandé par notre système</span>
+          <h2 style="margin-top:.5rem"><%= serviceDetecte.nom %></h2>
+          <% if (serviceDetecte.description) { %><p style="color:var(--ink-500);font-size:.9rem;margin-top:.3rem"><%= serviceDetecte.description %></p><% } %>
+        </div>
+      <% } %>
+      <form action="/reservation/confirmer-service" method="POST">
+        <div class="form-group">
+          <label for="service_id">Confirmer ou changer de service</label>
+          <select id="service_id" name="service_id" class="form-control" required>
+            <option value="">-- Choisir --</option>
+            <% tousServices.forEach(s => { %>
+              <option value="<%= s.id %>" <%= (serviceDetecte && s.id === serviceDetecte.id) ? 'selected' : '' %>><%= s.nom %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="res-actions">
+          <a href="/reservation/motif" class="btn btn-ghost">← Modifier le motif</a>
+          <button type="submit" class="btn btn-primary">Confirmer ce service →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

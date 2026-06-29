@@ -1,0 +1,37 @@
+<div class="page-header"><h1>Tableau de bord pharmacien</h1></div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">💊</span><div><span class="stat-value"><%= stats.ordonnances_attente %></span><span class="stat-label">Ordonnances à servir</span></div></div>
+  <div class="stat-card"><span class="stat-icon">⚠️</span><div><span class="stat-value"><%= stats.alertes_stock %></span><span class="stat-label">Alertes stock</span></div></div>
+  <div class="stat-card"><span class="stat-icon">📦</span><div><span class="stat-value"><%= stats.total_medicaments %></span><span class="stat-label">Médicaments au catalogue</span></div></div>
+</div>
+
+<% if (alertes.length > 0) { %>
+<div class="card" style="margin-top:1.5rem; border-left:4px solid var(--danger)">
+  <h2>⚠️ Alertes de stock critique</h2>
+  <table class="data-table">
+    <thead><tr><th>Médicament</th><th>Stock actuel</th><th>Seuil d'alerte</th><th></th></tr></thead>
+    <tbody>
+      <% alertes.forEach(m => { %>
+        <tr>
+          <td><%= m.nom %></td>
+          <td><span class="badge badge-danger"><%= m.quantite_stock %></span></td>
+          <td><%= m.seuil_alerte %></td>
+          <td><a href="/pharmacien/stocks" class="btn btn-outline btn-sm">Réapprovisionner</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<div class="card" style="margin-top:1.5rem">
+  <div class="card-header-flex">
+    <h2>Accès rapide</h2>
+  </div>
+  <div style="display:flex; gap:1rem; flex-wrap:wrap">
+    <a href="/pharmacien/ordonnances" class="btn btn-primary">💊 Ordonnances à servir</a>
+    <a href="/pharmacien/stocks" class="btn btn-outline">📦 Gérer les stocks</a>
+    <a href="/pharmacien/medicaments" class="btn btn-outline">💉 Catalogue médicaments</a>
+  </div>
+</div>

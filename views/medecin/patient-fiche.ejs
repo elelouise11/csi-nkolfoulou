@@ -1,0 +1,151 @@
+<div class="page-header">
+  <h1><%= patient.prenom %> <%= patient.nom %></h1>
+  <div style="display:flex; gap:0.5rem">
+    <span class="badge badge-info"><%= patient.numero_dossier %></span>
+    <a href="/medecin/patients/<%= patient.id %>/consultations/nouvelle" class="btn btn-primary btn-sm">+ Consultation</a>
+    <a href="/medecin/patients/<%= patient.id %>/ordonnances/nouvelle" class="btn btn-outline btn-sm">+ Ordonnance</a>
+    <a href="/medecin/patients/<%= patient.id %>/examens/nouveau" class="btn btn-outline btn-sm">+ Demander examen</a>
+    <a href="/medecin/patients/<%= patient.id %>/hospitalisations/nouvelle" class="btn btn-outline btn-sm">+ Hospitaliser</a>
+  </div>
+</div>
+
+<div class="patient-card-summary">
+  <div class="patient-id-box">
+    <strong><%= patient.sexe === 'M' ? 'Homme' : 'Femme' %>, né(e) le <%= new Date(patient.date_naissance).toLocaleDateString('fr-FR') %></strong>
+    <span>📞 <%= patient.telephone %> <% if (patient.groupe_sanguin) { %> | 🩸 <%= patient.groupe_sanguin %><% } %></span>
+  </div>
+</div>
+
+<% if (parametresVitaux.length > 0) { %>
+<div class="card" style="margin-bottom:1.5rem">
+  <h2>🌡️ Derniers paramètres vitaux</h2>
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Temp.</th><th>Tension</th><th>Pouls</th><th>SpO2</th><th>Poids</th></tr></thead>
+    <tbody>
+      <% parametresVitaux.forEach(pv => { %>
+        <tr>
+          <td><%= new Date(pv.created_at).toLocaleString('fr-FR') %></td>
+          <td><%= pv.temperature ? pv.temperature + '°C' : '-' %></td>
+          <td><%= (pv.tension_systolique && pv.tension_diastolique) ? pv.tension_systolique + '/' + pv.tension_diastolique : '-' %></td>
+          <td><%= pv.pouls ? pv.pouls + ' bpm' : '-' %></td>
+          <td><%= pv.saturation_oxygene ? pv.saturation_oxygene + '%' : '-' %></td>
+          <td><%= pv.poids ? pv.poids + ' kg' : '-' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<div class="fiche-grid">
+  <div class="card">
+    <h2>📝 Antécédents et dossier</h2>
+    <form action="/medecin/patients/<%= patient.id %>/dossier" method="POST">
+      <div class="form-group">
+        <label>Antécédents médicaux</label>
+        <textarea name="antecedents_medicaux" class="form-control" rows="2"><%= dossier.antecedents_medicaux || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label>Antécédents chirurgicaux</label>
+        <textarea name="antecedents_chirurgicaux" class="form-control" rows="2"><%= dossier.antecedents_chirurgicaux || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label>Antécédents familiaux</label>
+        <textarea name="antecedents_familiaux" class="form-control" rows="2"><%= dossier.antecedents_familiaux || '' %></textarea>
+      </div>
+      <div class="form-group">
+        <label>Observations générales</label>
+        <textarea name="observations_generales" class="form-control" rows="2"><%= dossier.observations_generales || '' %></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>⚠️ Allergies</h2>
+    <% if (allergies.length === 0) { %><p class="empty-state">Aucune allergie connue.</p><% } else { %>
+      <ul class="simple-list">
+        <% allergies.forEach(a => { %><li><strong><%= a.libelle %></strong> — <%= a.gravite %></li><% }) %>
+      </ul>
+    <% } %>
+    <form action="/medecin/patients/<%= patient.id %>/allergies" method="POST" class="inline-form">
+      <input type="text" name="libelle" class="form-control form-control-sm" placeholder="Nouvelle allergie..." required />
+      <select name="gravite" class="form-control form-control-sm">
+        <option value="legere">Légère</option><option value="moderee" selected>Modérée</option><option value="severe">Sévère</option>
+      </select>
+      <button type="submit" class="btn btn-outline btn-sm">Ajouter</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>💉 Vaccinations</h2>
+    <% if (vaccinations.length === 0) { %><p class="empty-state">Aucune vaccination enregistrée.</p><% } else { %>
+      <ul class="simple-list">
+        <% vaccinations.forEach(v => { %><li><%= v.vaccin %> — <%= new Date(v.date_administration).toLocaleDateString('fr-FR') %></li><% }) %>
+      </ul>
+    <% } %>
+    <form action="/medecin/patients/<%= patient.id %>/vaccinations" method="POST" class="inline-form">
+      <input type="text" name="vaccin" class="form-control form-control-sm" placeholder="Vaccin..." required />
+      <input type="date" name="date_administration" class="form-control form-control-sm" required />
+      <button type="submit" class="btn btn-outline btn-sm">Ajouter</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>🔬 Examens</h2>
+    <% if (examens.length === 0) { %><p class="empty-state">Aucun examen demandé.</p><% } else { %>
+      <ul class="simple-list">
+        <% examens.forEach(e => { %>
+          <li><%= e.type_nom || 'Examen' %> — <span class="badge badge-<%= e.statut === 'valide' ? 'success' : 'warning' %>"><%= e.statut %></span></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>📋 Historique des consultations</h2>
+  <% if (consultations.length === 0) { %>
+    <p class="empty-state">Aucune consultation enregistrée.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Médecin</th><th>Diagnostic</th><th>Traitement</th></tr></thead>
+      <tbody>
+        <% consultations.forEach(c => { %>
+          <tr>
+            <td><%= new Date(c.date_consultation).toLocaleString('fr-FR') %></td>
+            <td>Dr. <%= c.medecin_prenom %> <%= c.medecin_nom %></td>
+            <td><%= c.diagnostic || '-' %></td>
+            <td><%= c.traitement_prescrit || '-' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>💊 Ordonnances</h2>
+  <% if (ordonnances.length === 0) { %>
+    <p class="empty-state">Aucune ordonnance.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N°</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% ordonnances.forEach(o => { %>
+          <tr>
+            <td><%= o.numero_ordonnance %></td>
+            <td><%= new Date(o.date_emission).toLocaleDateString('fr-FR') %></td>
+            <td><span class="badge badge-info"><%= o.statut %></span></td>
+            <td><% if (o.pdf_path) { %><a href="<%= o.pdf_path %>" target="_blank" class="btn btn-ghost btn-sm">📄</a><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<style>
+.inline-form { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.inline-form .form-control { flex: 1; min-width: 120px; }
+</style>

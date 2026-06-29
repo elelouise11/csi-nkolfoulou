@@ -1,0 +1,183 @@
+<div class="page-header">
+  <h1><%= patient.prenom %> <%= patient.nom %> — Trace complète</h1>
+  <div style="display:flex; gap:0.5rem">
+    <span class="badge badge-info"><%= patient.numero_dossier %></span>
+    <a href="/registre/patient/<%= patient.id %>/export-pdf" class="btn btn-outline btn-sm">📄 Exporter en PDF</a>
+  </div>
+</div>
+
+<div class="patient-card-summary">
+  <div class="patient-id-box">
+    <strong><%= patient.sexe === 'M' ? 'Homme' : 'Femme' %>, né(e) le <%= new Date(patient.date_naissance).toLocaleDateString('fr-FR') %></strong>
+    <span>📞 <%= patient.telephone %> <% if (patient.groupe_sanguin) { %> | 🩸 <%= patient.groupe_sanguin %><% } %>
+      <% if (servicesUtilises.length > 0) { %> | Services consultés : <%= servicesUtilises.map(s => s.nom).join(', ') %><% } %>
+    </span>
+  </div>
+  <% if (patient.qr_code_path) { %><img src="<%= patient.qr_code_path %>" alt="QR code" width="70" /><% } %>
+</div>
+
+<!-- ENVOI VERS UN SERVICE -->
+<div class="card" style="margin-bottom:1.5rem">
+  <h2>📤 Envoyer ce dossier vers un service / professionnel</h2>
+  <form action="/registre/patient/<%= patient.id %>/envoyer" method="POST" class="inline-form">
+    <select name="service_id" class="form-control">
+      <option value="">-- Choisir un service --</option>
+      <% services.forEach(s => { %><option value="<%= s.id %>"><%= s.nom %></option><% }) %>
+    </select>
+    <select name="utilisateur_id" class="form-control">
+      <option value="">-- Choisir un professionnel (optionnel) --</option>
+      <% destinataires.forEach(d => { %><option value="<%= d.id %>"><%= d.prenom %> <%= d.nom %></option><% }) %>
+    </select>
+    <input type="text" name="details" class="form-control" placeholder="Motif de l'envoi (ex: vérification, examen)" />
+    <button type="submit" class="btn btn-primary btn-sm">Envoyer</button>
+  </form>
+</div>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <h2>🩺 Antécédents</h2>
+    <% if (dossier) { %>
+      <div class="info-list">
+        <div class="info-row-vertical"><span>Médicaux</span><p><%= dossier.antecedents_medicaux || 'Non renseigné' %></p></div>
+        <div class="info-row-vertical"><span>Chirurgicaux</span><p><%= dossier.antecedents_chirurgicaux || 'Non renseigné' %></p></div>
+      </div>
+    <% } else { %><p class="empty-state">Dossier non créé.</p><% } %>
+  </div>
+
+  <div class="card">
+    <h2>📅 Rendez-vous (<%= rendezVous.length %>)</h2>
+    <% if (rendezVous.length === 0) { %><p class="empty-state">Aucun.</p><% } else { %>
+      <ul class="simple-list">
+        <% rendezVous.slice(0,5).forEach(r => { %>
+          <li><%= new Date(r.date_heure).toLocaleDateString('fr-FR') %> — <%= r.service_nom || '-' %> — <span class="badge badge-warning"><%= r.statut %></span></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>🩺 Consultations (<%= consultations.length %>)</h2>
+  <% if (consultations.length === 0) { %><p class="empty-state">Aucune consultation.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Médecin</th><th>Service</th><th>Diagnostic</th><th>Traitement</th></tr></thead>
+      <tbody>
+        <% consultations.forEach(c => { %>
+          <tr>
+            <td><%= new Date(c.date_consultation).toLocaleDateString('fr-FR') %></td>
+            <td><%= c.medecin_nom ? 'Dr. ' + c.medecin_prenom + ' ' + c.medecin_nom : '-' %></td>
+            <td><%= c.service_nom || '-' %></td>
+            <td><%= c.diagnostic || '-' %></td>
+            <td><%= c.traitement_prescrit || '-' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>💊 Ordonnances (<%= ordonnances.length %>)</h2>
+  <% if (ordonnances.length === 0) { %><p class="empty-state">Aucune ordonnance.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N°</th><th>Date</th><th>Médecin</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% ordonnances.forEach(o => { %>
+          <tr>
+            <td><%= o.numero_ordonnance %></td>
+            <td><%= new Date(o.date_emission).toLocaleDateString('fr-FR') %></td>
+            <td><%= o.medecin_nom ? 'Dr. ' + o.medecin_prenom + ' ' + o.medecin_nom : '-' %></td>
+            <td><span class="badge badge-info"><%= o.statut %></span></td>
+            <td><% if (o.pdf_path) { %><a href="<%= o.pdf_path %>" target="_blank" class="btn btn-ghost btn-sm">📄</a><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>🔬 Examens (<%= examens.length %>)</h2>
+  <% if (examens.length === 0) { %><p class="empty-state">Aucun examen.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Examen</th><th>Demandé par</th><th>Date</th><th>Statut</th></tr></thead>
+      <tbody>
+        <% examens.forEach(e => { %>
+          <tr>
+            <td><%= e.type_nom || 'Examen' %></td>
+            <td><%= e.demandeur_nom ? 'Dr. ' + e.demandeur_prenom + ' ' + e.demandeur_nom : '-' %></td>
+            <td><%= new Date(e.date_demande).toLocaleDateString('fr-FR') %></td>
+            <td><span class="badge badge-<%= e.statut === 'valide' ? 'success' : 'warning' %>"><%= e.statut %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>🛏️ Hospitalisations (<%= hospitalisations.length %>)</h2>
+  <% if (hospitalisations.length === 0) { %><p class="empty-state">Aucune hospitalisation.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Service</th><th>Chambre/Lit</th><th>Médecin</th><th>Admission</th><th>Sortie</th></tr></thead>
+      <tbody>
+        <% hospitalisations.forEach(h => { %>
+          <tr>
+            <td><%= h.service_nom || '-' %></td>
+            <td><%= h.chambre_numero ? 'Ch.'+h.chambre_numero+' / Lit '+h.lit_numero : '-' %></td>
+            <td><%= h.medecin_nom ? 'Dr. '+h.medecin_prenom+' '+h.medecin_nom : '-' %></td>
+            <td><%= new Date(h.date_admission).toLocaleDateString('fr-FR') %></td>
+            <td><%= h.date_sortie ? new Date(h.date_sortie).toLocaleDateString('fr-FR') : 'En cours' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>💰 Factures & paiements (<%= factures.length %>)</h2>
+  <% if (factures.length === 0) { %><p class="empty-state">Aucune facture.</p><% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N°</th><th>Total</th><th>Payé</th><th>Statut</th></tr></thead>
+      <tbody>
+        <% factures.forEach(f => { %>
+          <tr>
+            <td><%= f.numero_facture %></td>
+            <td><%= Number(f.montant_total).toLocaleString('fr-FR') %> FCFA</td>
+            <td><%= Number(f.montant_paye).toLocaleString('fr-FR') %> FCFA</td>
+            <td><span class="badge badge-<%= f.statut === 'paye' ? 'success' : 'warning' %>"><%= f.statut %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>📂 Documents archivés (<%= documents.length %>)</h2>
+  <% if (documents.length === 0) { %><p class="empty-state">Aucun document.</p><% } else { %>
+    <ul class="simple-list">
+      <% documents.forEach(d => { %>
+        <li><a href="<%= d.chemin_fichier %>" target="_blank"><%= d.titre %></a> — <span class="badge badge-info"><%= d.categorie %></span> (<%= new Date(d.created_at).toLocaleDateString('fr-FR') %>)</li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>📜 Journal des envois / consultations du dossier</h2>
+  <% if (envois.length === 0) { %><p class="empty-state">Aucun envoi enregistré.</p><% } else { %>
+    <ul class="simple-list">
+      <% envois.forEach(e => { %>
+        <li>
+          <strong><%= new Date(e.created_at).toLocaleString('fr-FR') %></strong> —
+          <%= e.type_action %>
+          <% if (e.service_nom) { %> vers <%= e.service_nom %><% } %>
+          <% if (e.dest_nom) { %> (<%= e.dest_prenom %> <%= e.dest_nom %>)<% } %>
+          <% if (e.details) { %> — <%= e.details %><% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>

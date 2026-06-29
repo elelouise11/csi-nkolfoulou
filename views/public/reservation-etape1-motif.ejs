@@ -1,0 +1,35 @@
+<section class="reservation-section">
+  <div class="container container-narrow">
+    <nav class="res-stepper">
+      <div class="res-step active"><span class="res-step-num">1</span>Motif</div>
+      <div class="res-step"><span class="res-step-num">2</span>Service</div>
+      <div class="res-step"><span class="res-step-num">3</span>Questions</div>
+      <div class="res-step"><span class="res-step-num">4</span>Créneau</div>
+      <div class="res-step"><span class="res-step-num">5</span>Confirmation</div>
+    </nav>
+    <div class="res-card">
+      <h1 class="res-card-title">Décrivez votre problème de santé</h1>
+      <p class="res-card-subtitle">En quelques mots, notre système vous orientera vers le service le plus adapté.</p>
+      <form action="/reservation/analyser-motif" method="POST">
+        <div class="form-group">
+          <label for="motif">Motif de consultation</label>
+          <textarea id="motif" name="motif" class="form-control" rows="4"
+            placeholder="Ex : j'ai des douleurs dans la poitrine depuis ce matin, je me sens essoufflé..."
+            required minlength="3" style="resize:vertical;min-height:110px"></textarea>
+          <span class="form-hint">Soyez précis : localisation, durée, intensité, symptômes associés.</span>
+        </div>
+        <div class="search-examples" style="justify-content:flex-start;margin:.75rem 0 1rem">
+          <span>Suggestions :</span>
+          <button type="button" class="exemple-tag" onclick="document.getElementById('motif').value='Fièvre et toux depuis 3 jours'">Fièvre et toux</button>
+          <button type="button" class="exemple-tag" onclick="document.getElementById('motif').value='Douleur thoracique et essoufflement'">Douleur poitrine</button>
+          <button type="button" class="exemple-tag" onclick="document.getElementById('motif').value='Grossesse, suivi prénatal'">Grossesse</button>
+          <button type="button" class="exemple-tag" onclick="document.getElementById('motif').value='Enfant avec fièvre 39°C'">Enfant malade</button>
+        </div>
+        <div class="res-actions">
+          <a href="/" class="btn btn-ghost">← Retour</a>
+          <button type="submit" class="btn btn-primary">Analyser mon motif →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

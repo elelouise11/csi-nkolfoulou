@@ -1,0 +1,20 @@
+<div class="page-header"><h1>Demander un examen — <%= patient.prenom %> <%= patient.nom %></h1></div>
+
+<div class="card">
+  <form action="/medecin/patients/<%= patient.id %>/examens" method="POST">
+    <div class="form-group">
+      <label>Type d'examen <span class="required">*</span></label>
+      <select name="type_examen_id" class="form-control" required>
+        <option value="">-- Choisir un examen --</option>
+        <% let categorieActuelle = ''; %>
+        <% typesExamens.forEach(t => { %>
+          <option value="<%= t.id %>"><%= t.categorie ? '[' + t.categorie + '] ' : '' %><%= t.nom %> — <%= Number(t.prix).toLocaleString('fr-FR') %> FCFA</option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-actions">
+      <a href="/medecin/patients/<%= patient.id %>" class="btn btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-primary">Envoyer la demande au laboratoire</button>
+    </div>
+  </form>
+</div>

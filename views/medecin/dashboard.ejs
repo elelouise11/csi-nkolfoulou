@@ -1,0 +1,39 @@
+<div class="page-header"><h1>Tableau de bord médecin</h1></div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">📅</span><div><span class="stat-value"><%= rdvJour.length %></span><span class="stat-label">RDV aujourd'hui</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🩺</span><div><span class="stat-value"><%= stats.consultations_jour %></span><span class="stat-label">Consultations du jour</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🛏️</span><div><span class="stat-value"><%= stats.hospitalises_actifs %></span><span class="stat-label">Patients hospitalisés</span></div></div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Mes rendez-vous du jour</h2>
+  <% if (rdvJour.length === 0) { %>
+    <p class="empty-state">Aucun rendez-vous programmé aujourd'hui.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Heure</th><th>Patient</th><th>Service</th><th>Type</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% rdvJour.forEach(rdv => { %>
+          <tr>
+            <td><%= new Date(rdv.date_heure).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) %></td>
+            <td><%= rdv.prenom_patient %> <%= rdv.nom_patient %></td>
+            <td><%= rdv.service_nom || '-' %></td>
+            <td><%= rdv.type_rdv === 'teleconsultation' ? '💻' : '🏥' %></td>
+            <td><span class="badge badge-warning"><%= rdv.statut %></span></td>
+            <td>
+              <% if (rdv.patient_id) { %>
+                <a href="/medecin/patients/<%= rdv.patient_id %>/consultations/nouvelle?rdv_id=<%= rdv.id %>" class="btn btn-primary btn-sm">Consulter</a>
+                <% if (rdv.type_rdv === 'teleconsultation') { %>
+                  <form action="/medecin/rendez-vous/<%= rdv.id %>/teleconsultation/demarrer" method="POST" style="display:inline">
+                    <button type="submit" class="btn btn-outline btn-sm">💻 Démarrer visio</button>
+                  </form>
+                <% } %>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

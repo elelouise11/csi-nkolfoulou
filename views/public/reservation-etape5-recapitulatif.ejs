@@ -1,0 +1,39 @@
+<section class="reservation-section">
+  <div class="container container-narrow">
+    <nav class="res-stepper">
+      <div class="res-step done"><span class="res-step-num">✓</span>Motif</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Service</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Questions</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Créneau</div>
+      <div class="res-step active"><span class="res-step-num">5</span>Confirmation</div>
+    </nav>
+    <div class="res-card">
+      <h1 class="res-card-title">Récapitulatif de votre demande</h1>
+      <p class="res-card-subtitle">Vérifiez vos informations avant de confirmer.</p>
+
+      <div class="recap-table">
+        <div class="recap-row"><span class="recap-label">Service</span><strong><%= reservation.serviceNom %></strong></div>
+        <div class="recap-row"><span class="recap-label">Patient</span><strong><%= reservation.prenomProvisoire %> <%= reservation.nomProvisoire %></strong></div>
+        <div class="recap-row"><span class="recap-label">Date et heure</span><strong><%= new Date(reservation.dateHeure).toLocaleString('fr-FR') %></strong></div>
+        <div class="recap-row"><span class="recap-label">Type</span><strong><%= reservation.typeRdv === 'teleconsultation' ? '💻 Téléconsultation' : '🏥 Présentiel' %></strong></div>
+        <div class="recap-row"><span class="recap-label">Téléphone</span><strong><%= reservation.telephoneProvisoire %></strong></div>
+        <div class="recap-row"><span class="recap-label">Motif</span><strong><%= reservation.motif %></strong></div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:1.5rem">
+        📱 Vous recevrez une confirmation SMS au <strong><%= reservation.telephoneProvisoire %></strong>
+        une fois que l'accueil aura validé votre rendez-vous.
+        <% if (reservation.emailProvisoire) { %> Un email sera aussi envoyé à <strong><%= reservation.emailProvisoire %></strong>.<% } %>
+      </div>
+
+      <div class="recap-info">ℹ️ Votre demande sera transmise à notre accueil qui vérifiera la disponibilité du médecin avant de confirmer.</div>
+
+      <form action="/reservation/valider" method="POST">
+        <div class="res-actions">
+          <a href="/reservation/creneau" class="btn btn-ghost">← Modifier</a>
+          <button type="submit" class="btn btn-primary btn-large">✅ Confirmer la demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

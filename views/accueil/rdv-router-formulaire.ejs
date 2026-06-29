@@ -1,0 +1,59 @@
+<div class="page-header"><h1>Router le rendez-vous</h1></div>
+
+<div class="card" style="margin-bottom:1.5rem">
+  <h2>Détails de la demande</h2>
+  <div class="info-list">
+    <div class="info-row"><span>Patient</span><strong><%= rdv.prenom_patient %> <%= rdv.nom_patient %></strong></div>
+    <div class="info-row"><span>Service</span><strong><%= rdv.service_nom %></strong></div>
+    <div class="info-row"><span>Date/heure souhaitée</span><strong><%= new Date(rdv.date_heure).toLocaleString('fr-FR') %></strong></div>
+    <div class="info-row"><span>Motif</span><strong><%= rdv.motif %></strong></div>
+    <% if (rdv.notes_internes) { %>
+      <div class="info-row"><span>Note</span><strong><%= rdv.notes_internes %></strong></div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Choisir un médecin disponible</h2>
+  <% if (medecins.length === 0) { %>
+    <p class="empty-state">Aucun médecin actif dans ce service. Contactez l'administrateur.</p>
+  <% } else { %>
+    <form action="/accueil/rendez-vous/<%= rdv.id %>/router" method="POST">
+      <div class="medecins-choix">
+        <% medecins.forEach(m => { %>
+          <label class="medecin-option <%= (!m.disponible || m.creneau_occupe) ? 'medecin-indisponible' : '' %>">
+            <input type="radio" name="medecin_id" value="<%= m.id %>" <%= (!m.disponible || m.creneau_occupe) ? 'disabled' : '' %> required />
+            <div>
+              <strong>Dr. <%= m.prenom %> <%= m.nom %></strong>
+              <% if (m.specialite) { %><span> — <%= m.specialite %></span><% } %>
+              <br>
+              <% if (!m.disponible) { %>
+                <span class="badge badge-danger">Indisponible (absent)</span>
+              <% } else if (m.creneau_occupe) { %>
+                <span class="badge badge-warning">Créneau déjà occupé à cette heure</span>
+              <% } else { %>
+                <span class="badge badge-success">Disponible</span>
+              <% } %>
+            </div>
+          </label>
+        <% }) %>
+      </div>
+      <div class="form-actions">
+        <a href="/accueil/rendez-vous/a-router" class="btn btn-ghost">Annuler</a>
+        <button type="submit" class="btn btn-primary">Confirmer le routage</button>
+      </div>
+    </form>
+  <% } %>
+</div>
+
+<style>
+.medecins-choix { display: flex; flex-direction: column; gap: 0.75rem; }
+.medecin-option {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.85rem 1rem; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.medecin-option:hover { border-color: var(--accent); }
+.medecin-option.medecin-indisponible { opacity: 0.55; cursor: not-allowed; }
+.medecin-option input[type="radio"] { width: 18px; height: 18px; }
+</style>

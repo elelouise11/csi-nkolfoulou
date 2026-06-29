@@ -1,0 +1,36 @@
+<section class="reservation-section">
+  <div class="container container-narrow">
+    <nav class="res-stepper">
+      <div class="res-step done"><span class="res-step-num">✓</span>Motif</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Service</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Questions</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Créneau</div>
+      <div class="res-step done"><span class="res-step-num">✓</span>Envoyé</div>
+    </nav>
+    <div class="res-card confirmation-card">
+      <span class="confirmation-icon">✅</span>
+      <h1 class="res-card-title">Demande enregistrée !</h1>
+      <p class="res-card-subtitle">Votre demande a bien été transmise à notre accueil.</p>
+
+      <div class="conf-details">
+        <div class="conf-detail"><span>📋 Service</span><strong><%= serviceNom %></strong></div>
+        <div class="conf-detail"><span>📅 Date et heure souhaitées</span><strong><%= dateHeure %></strong></div>
+        <div class="conf-detail"><span>🔢 Numéro de file</span><strong class="conf-file-num">#<%= numeroFile %></strong></div>
+      </div>
+
+      <div class="alert alert-success" style="margin-top:1.5rem">
+        📱 Vous recevrez un SMS de confirmation une fois que notre accueil aura validé votre rendez-vous.
+      </div>
+
+      <p class="confirmation-tip">Merci de vous présenter <strong>15 minutes avant</strong> l'heure prévue, muni(e) d'une pièce d'identité.</p>
+
+      <div class="confirmation-actions">
+        <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+        <a href="/reservation/motif" class="btn btn-outline">Prendre un autre RDV</a>
+        <% if (!utilisateurConnecte) { %>
+          <a href="/inscription" class="btn btn-ghost">Créer un compte pour suivre mes RDV</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

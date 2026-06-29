@@ -1,0 +1,26 @@
+<div class="page-header"><h1>Mes ordonnances</h1></div>
+
+<div class="card">
+  <% if (ordonnances.length === 0) { %>
+    <p class="empty-state">Vous n'avez aucune ordonnance.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N° Ordonnance</th><th>Date</th><th>Médecin</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% ordonnances.forEach(o => { %>
+          <tr>
+            <td><%= o.numero_ordonnance %></td>
+            <td><%= new Date(o.date_emission).toLocaleDateString('fr-FR') %></td>
+            <td>Dr. <%= o.medecin_prenom %> <%= o.medecin_nom %></td>
+            <td><span class="badge badge-info"><%= o.statut %></span></td>
+            <td>
+              <% if (o.pdf_path) { %>
+                <a href="<%= o.pdf_path %>" target="_blank" class="btn btn-ghost btn-sm">📄 Télécharger</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

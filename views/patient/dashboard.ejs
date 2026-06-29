@@ -1,0 +1,64 @@
+<div class="page-header">
+  <h1>Mon espace santé</h1>
+  <a href="/reservation/motif" class="btn btn-primary">+ Prendre rendez-vous</a>
+</div>
+
+<% if (patient) { %>
+<div class="patient-card-summary">
+  <div class="patient-id-box">
+    <strong><%= patient.prenom %> <%= patient.nom %></strong>
+    <span>N° Dossier : <%= patient.numero_dossier %></span>
+  </div>
+  <% if (patient.qr_code_path) { %>
+    <img src="<%= patient.qr_code_path %>" alt="QR code" width="80" />
+  <% } %>
+</div>
+<% } else { %>
+  <div class="alert alert-info">Votre dossier patient n'est pas encore lié à ce compte. Contactez l'accueil pour le rattacher.</div>
+<% } %>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <h2>📅 Prochain rendez-vous</h2>
+    <% if (prochainRdv) { %>
+      <div class="info-list">
+        <div class="info-row"><span>Date</span><strong><%= new Date(prochainRdv.date_heure).toLocaleString('fr-FR') %></strong></div>
+        <div class="info-row"><span>Service</span><strong><%= prochainRdv.service_nom || '-' %></strong></div>
+        <% if (prochainRdv.medecin_nom) { %>
+          <div class="info-row"><span>Médecin</span><strong>Dr. <%= prochainRdv.medecin_prenom %> <%= prochainRdv.medecin_nom %></strong></div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <p class="empty-state">Aucun rendez-vous à venir.</p>
+    <% } %>
+    <a href="/patient/rendez-vous" class="btn btn-outline btn-sm" style="margin-top:1rem">Voir tous mes RDV →</a>
+  </div>
+
+  <div class="card">
+    <h2>💊 Dernières ordonnances</h2>
+    <% if (dernieresOrdonnances.length === 0) { %>
+      <p class="empty-state">Aucune ordonnance.</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% dernieresOrdonnances.forEach(o => { %>
+          <li><%= new Date(o.date_emission).toLocaleDateString('fr-FR') %> — Dr. <%= o.medecin_prenom %> <%= o.medecin_nom %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+    <a href="/patient/ordonnances" class="btn btn-outline btn-sm" style="margin-top:1rem">Voir toutes mes ordonnances →</a>
+  </div>
+
+  <div class="card">
+    <h2>💰 Factures en attente</h2>
+    <% if (facturesEnAttente.length === 0) { %>
+      <p class="empty-state">Aucune facture en attente. 👍</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% facturesEnAttente.forEach(f => { %>
+          <li><%= f.numero_facture %> — <%= Number(f.montant_total - f.montant_paye).toLocaleString('fr-FR') %> FCFA restant</li>
+        <% }) %>
+      </ul>
+    <% } %>
+    <a href="/patient/factures" class="btn btn-outline btn-sm" style="margin-top:1rem">Voir mes factures →</a>
+  </div>
+</div>

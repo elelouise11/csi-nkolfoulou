@@ -1,0 +1,31 @@
+<div class="page-header"><h1>Tableau de bord infirmier</h1></div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">📅</span><div><span class="stat-value"><%= rdvJour.length %></span><span class="stat-label">RDV aujourd'hui</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🛏️</span><div><span class="stat-value"><%= hospitalisesActifs %></span><span class="stat-label">Patients hospitalisés</span></div></div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Patients du jour</h2>
+  <% if (rdvJour.length === 0) { %>
+    <p class="empty-state">Aucun rendez-vous aujourd'hui.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Heure</th><th>Patient</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% rdvJour.forEach(rdv => { %>
+          <tr>
+            <td><%= new Date(rdv.date_heure).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) %></td>
+            <td><%= rdv.prenom_patient %> <%= rdv.nom_patient %></td>
+            <td><span class="badge badge-warning"><%= rdv.statut %></span></td>
+            <td>
+              <% if (rdv.patient_db_id) { %>
+                <a href="/infirmier/parametres-vitaux/<%= rdv.patient_db_id %>" class="btn btn-primary btn-sm">🌡️ Constantes</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

@@ -1,0 +1,61 @@
+<div class="page-header">
+  <h1>File d'attente</h1>
+  <form action="/accueil/file-attente" method="GET">
+    <input type="date" name="date" value="<%= dateFiltre %>" class="form-control" onchange="this.form.submit()" />
+  </form>
+</div>
+
+<div class="card">
+  <% if (rendezVous.length === 0) { %>
+    <p class="empty-state">Aucun rendez-vous pour cette date.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Heure</th><th>Patient</th><th>Téléphone</th><th>Service</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% rendezVous.forEach(rdv => { %>
+          <tr id="rdv-<%= rdv.id %>">
+            <td><%= rdv.numero_file || '-' %></td>
+            <td><%= new Date(rdv.date_heure).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) %></td>
+            <td><%= rdv.prenom_patient %> <%= rdv.nom_patient %></td>
+            <td><%= rdv.telephone_patient || '-' %></td>
+            <td><%= rdv.service_nom || '-' %></td>
+            <td>
+              <span class="badge badge-<%= rdv.statut === 'termine' ? 'success' : (rdv.statut === 'absent' ? 'danger' : 'warning') %>" id="statut-<%= rdv.id %>"><%= rdv.statut %></span>
+            </td>
+            <td>
+              <select onchange="changerStatut(<%= rdv.id %>, this.value)" class="form-control form-control-sm">
+                <option value="">Changer statut...</option>
+                <option value="confirme">Confirmer</option>
+                <option value="en_cours">En cours</option>
+                <option value="termine">Terminé</option>
+                <option value="absent">Absent</option>
+                <option value="annule">Annuler</option>
+              </select>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<script>
+function changerStatut(id, statut) {
+  if (!statut) return;
+  fetch('/accueil/rendez-vous/' + id + '/statut', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ statut })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.succes) {
+      document.getElementById('statut-' + id).textContent = statut;
+      location.reload();
+    } else {
+      alert('Erreur : ' + data.message);
+    }
+  })
+  .catch(() => alert('Erreur lors de la mise à jour du statut.'));
+}
+</script>

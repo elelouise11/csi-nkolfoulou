@@ -1,0 +1,26 @@
+<div class="page-header"><h1>Patients du jour</h1></div>
+
+<div class="card">
+  <form action="/infirmier/patients" method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Rechercher un patient..." value="<%= recherche %>" />
+    <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+  </form>
+
+  <% if (patients.length === 0) { %>
+    <p class="empty-state">Aucun patient trouvé.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N° Dossier</th><th>Nom</th><th>Prénom</th><th></th></tr></thead>
+      <tbody>
+        <% patients.forEach(p => { %>
+          <tr>
+            <td><%= p.numero_dossier %></td>
+            <td><%= p.nom %></td>
+            <td><%= p.prenom %></td>
+            <td><a href="/infirmier/parametres-vitaux/<%= p.id %>" class="btn btn-ghost btn-sm">🌡️ Constantes →</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

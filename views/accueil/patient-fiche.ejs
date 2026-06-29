@@ -1,0 +1,65 @@
+<div class="page-header">
+  <h1><%= patient.prenom %> <%= patient.nom %></h1>
+  <span class="badge badge-info"><%= patient.numero_dossier %></span>
+</div>
+
+<div class="fiche-grid">
+  <div class="card">
+    <h2>Informations patient</h2>
+    <div class="info-list">
+      <div class="info-row"><span>Sexe</span><strong><%= patient.sexe %></strong></div>
+      <div class="info-row"><span>Date de naissance</span><strong><%= new Date(patient.date_naissance).toLocaleDateString('fr-FR') %></strong></div>
+      <div class="info-row"><span>Téléphone</span><strong><%= patient.telephone %></strong></div>
+      <div class="info-row"><span>Email</span><strong><%= patient.email || '-' %></strong></div>
+      <div class="info-row"><span>Adresse</span><strong><%= patient.adresse || '-' %></strong></div>
+      <div class="info-row"><span>Groupe sanguin</span><strong><%= patient.groupe_sanguin || '-' %></strong></div>
+      <div class="info-row"><span>Assurance</span><strong><%= patient.assurance || '-' %></strong></div>
+    </div>
+    <% if (patient.qr_code_path) { %>
+      <div class="qr-display">
+        <img src="<%= patient.qr_code_path %>" alt="QR code patient" width="150" />
+        <p>QR Code patient</p>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>Historique des rendez-vous</h2>
+    <% if (rendezVous.length === 0) { %>
+      <p class="empty-state">Aucun rendez-vous enregistré.</p>
+    <% } else { %>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Service</th><th>Statut</th></tr></thead>
+        <tbody>
+          <% rendezVous.forEach(rdv => { %>
+            <tr>
+              <td><%= new Date(rdv.date_heure).toLocaleString('fr-FR') %></td>
+              <td><%= rdv.service_nom || '-' %></td>
+              <td><span class="badge badge-warning"><%= rdv.statut %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>Factures</h2>
+    <% if (factures.length === 0) { %>
+      <p class="empty-state">Aucune facture.</p>
+    <% } else { %>
+      <table class="data-table">
+        <thead><tr><th>N°</th><th>Montant</th><th>Statut</th></tr></thead>
+        <tbody>
+          <% factures.forEach(f => { %>
+            <tr>
+              <td><%= f.numero_facture %></td>
+              <td><%= Number(f.montant_total).toLocaleString('fr-FR') %> FCFA</td>
+              <td><span class="badge badge-<%= f.statut === 'paye' ? 'success' : 'warning' %>"><%= f.statut %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>

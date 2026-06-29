@@ -1,0 +1,89 @@
+<div class="page-header"><h1>Mon dossier médical</h1></div>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <h2>🩺 Antécédents</h2>
+    <% if (dossier) { %>
+      <div class="info-list">
+        <div class="info-row-vertical"><span>Médicaux</span><p><%= dossier.antecedents_medicaux || 'Non renseigné' %></p></div>
+        <div class="info-row-vertical"><span>Chirurgicaux</span><p><%= dossier.antecedents_chirurgicaux || 'Non renseigné' %></p></div>
+        <div class="info-row-vertical"><span>Familiaux</span><p><%= dossier.antecedents_familiaux || 'Non renseigné' %></p></div>
+      </div>
+    <% } else { %>
+      <p class="empty-state">Dossier médical pas encore créé.</p>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>⚠️ Allergies</h2>
+    <% if (allergies.length === 0) { %>
+      <p class="empty-state">Aucune allergie connue.</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% allergies.forEach(a => { %>
+          <li><strong><%= a.libelle %></strong> — gravité : <%= a.gravite %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>💉 Vaccinations</h2>
+    <% if (vaccinations.length === 0) { %>
+      <p class="empty-state">Aucune vaccination enregistrée.</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% vaccinations.forEach(v => { %>
+          <li><%= v.vaccin %> — <%= new Date(v.date_administration).toLocaleDateString('fr-FR') %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>🔄 Maladies chroniques</h2>
+    <% if (maladiesChroniques.length === 0) { %>
+      <p class="empty-state">Aucune maladie chronique enregistrée.</p>
+    <% } else { %>
+      <ul class="simple-list">
+        <% maladiesChroniques.forEach(m => { %>
+          <li><%= m.libelle %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>📋 Historique des consultations</h2>
+  <% if (consultations.length === 0) { %>
+    <p class="empty-state">Aucune consultation enregistrée.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Médecin</th><th>Service</th><th>Diagnostic</th></tr></thead>
+      <tbody>
+        <% consultations.forEach(c => { %>
+          <tr>
+            <td><%= new Date(c.date_consultation).toLocaleDateString('fr-FR') %></td>
+            <td>Dr. <%= c.medecin_prenom %> <%= c.medecin_nom %></td>
+            <td><%= c.service_nom || '-' %></td>
+            <td><%= c.diagnostic || '-' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>📁 Documents médicaux</h2>
+  <% if (documents.length === 0) { %>
+    <p class="empty-state">Aucun document.</p>
+  <% } else { %>
+    <ul class="simple-list">
+      <% documents.forEach(d => { %>
+        <li><a href="<%= d.chemin_fichier %>" target="_blank"><%= d.titre %></a> (<%= d.categorie %>)</li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>

@@ -1,0 +1,22 @@
+<div class="page-header"><h1>Hospitalisations en cours</h1></div>
+
+<div class="card">
+  <% if (hospitalisations.length === 0) { %>
+    <p class="empty-state">Aucune hospitalisation en cours.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Chambre/Lit</th><th>Médecin</th><th>Admission</th><th></th></tr></thead>
+      <tbody>
+        <% hospitalisations.forEach(h => { %>
+          <tr>
+            <td><%= h.prenom %> <%= h.nom %> (<%= h.numero_dossier %>)</td>
+            <td><%= h.chambre_numero ? 'Ch.' + h.chambre_numero + ' / Lit ' + h.lit_numero : '-' %></td>
+            <td><%= h.medecin_nom ? 'Dr. ' + h.medecin_prenom + ' ' + h.medecin_nom : '-' %></td>
+            <td><%= new Date(h.date_admission).toLocaleDateString('fr-FR') %></td>
+            <td><a href="/infirmier/hospitalisations/<%= h.id %>" class="btn btn-ghost btn-sm">Suivi →</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

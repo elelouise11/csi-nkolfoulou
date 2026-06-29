@@ -1,0 +1,33 @@
+<div class="page-header"><h1>Tableau de bord laborantin</h1></div>
+
+<div class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">⏳</span><div><span class="stat-value"><%= stats.en_attente %></span><span class="stat-label">En attente</span></div></div>
+  <div class="stat-card"><span class="stat-icon">🔬</span><div><span class="stat-value"><%= stats.en_cours %></span><span class="stat-label">En cours</span></div></div>
+  <div class="stat-card"><span class="stat-icon">📋</span><div><span class="stat-value"><%= stats.a_valider %></span><span class="stat-label">À valider</span></div></div>
+  <div class="stat-card"><span class="stat-icon">📅</span><div><span class="stat-value"><%= stats.aujourdhui %></span><span class="stat-label">Demandes aujourd'hui</span></div></div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <div class="card-header-flex">
+    <h2>Examens en attente</h2>
+    <a href="/laborantin/examens" class="btn btn-outline btn-sm">Voir tout →</a>
+  </div>
+  <% if (examensRecents.length === 0) { %>
+    <p class="empty-state">Aucun examen en attente.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Examen</th><th>Demandé le</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% examensRecents.forEach(e => { %>
+          <tr>
+            <td><%= e.prenom %> <%= e.nom %> (<%= e.numero_dossier %>)</td>
+            <td><%= e.type_nom || 'Examen' %></td>
+            <td><%= new Date(e.date_demande).toLocaleDateString('fr-FR') %></td>
+            <td><span class="badge badge-warning"><%= e.statut %></span></td>
+            <td><a href="/laborantin/examens/<%= e.id %>/resultat" class="btn btn-primary btn-sm">Saisir résultat</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

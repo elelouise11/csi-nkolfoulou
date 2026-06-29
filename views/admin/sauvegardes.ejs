@@ -1,0 +1,31 @@
+<div class="page-header">
+  <h1>Sauvegardes</h1>
+  <form action="/admin/sauvegardes/lancer" method="POST">
+    <button type="submit" class="btn btn-primary">💾 Lancer une sauvegarde maintenant</button>
+  </form>
+</div>
+
+<div class="card">
+  <% if (sauvegardes.length === 0) { %>
+    <p class="empty-state">Aucune sauvegarde enregistrée.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Fichier</th><th>Taille</th><th>Type</th><th>Statut</th><th>Date</th></tr></thead>
+      <tbody>
+        <% sauvegardes.forEach(s => { %>
+          <tr>
+            <td><%= s.nom_fichier %></td>
+            <td><%= s.taille_octets ? (s.taille_octets / 1024).toFixed(1) + ' Ko' : '-' %></td>
+            <td><%= s.type_sauvegarde %></td>
+            <td><span class="badge badge-<%= s.succes ? 'success' : 'danger' %>"><%= s.succes ? 'Réussie' : 'Échec' %></span></td>
+            <td><%= new Date(s.created_at).toLocaleString('fr-FR') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="alert alert-info" style="margin-top:1rem">
+  ℹ️ Les sauvegardes automatiques s'exécutent chaque nuit (heure configurable via BACKUP_HOUR dans le fichier .env). Les fichiers sont stockés dans <code>storage/backups/</code> et conservés selon la durée définie (BACKUP_RETENTION_DAYS).
+</div>

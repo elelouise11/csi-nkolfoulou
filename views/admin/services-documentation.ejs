@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1>Documentation par service</h1>
+  <a href="/registre" class="btn btn-primary">📁 Registre documentaire complet</a>
+</div>
+
+<div class="alert alert-info">
+  ℹ️ En tant qu'administrateur, vous avez accès à la documentation de tous les services. Utilisez le registre documentaire pour rechercher un patient et consulter sa trace complète (dossier, ordonnances, factures, examens, tous services confondus).
+</div>
+
+<div class="services-doc-grid">
+  <% services.forEach(s => { %>
+    <div class="card">
+      <h2><%= s.nom %></h2>
+      <div class="info-list">
+        <div class="info-row"><span>Consultations enregistrées</span><strong><%= s.total_consultations %></strong></div>
+        <div class="info-row"><span>Examens liés</span><strong><%= s.total_examens %></strong></div>
+        <div class="info-row"><span>Effectif actif</span><strong><%= s.effectif %></strong></div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<style>.services-doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }</style>

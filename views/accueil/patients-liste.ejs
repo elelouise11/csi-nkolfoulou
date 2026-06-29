@@ -1,0 +1,32 @@
+<div class="page-header">
+  <h1>Patients</h1>
+  <a href="/accueil/patients/nouveau" class="btn btn-primary">+ Nouveau patient</a>
+</div>
+
+<div class="card">
+  <form action="/accueil/patients" method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Rechercher par nom, prénom, n° dossier ou téléphone..." value="<%= recherche %>" />
+    <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+  </form>
+
+  <% if (patients.length === 0) { %>
+    <p class="empty-state">Aucun patient trouvé.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N° Dossier</th><th>Nom</th><th>Prénom</th><th>Sexe</th><th>Téléphone</th><th>Date naissance</th><th></th></tr></thead>
+      <tbody>
+        <% patients.forEach(p => { %>
+          <tr>
+            <td><%= p.numero_dossier %></td>
+            <td><%= p.nom %></td>
+            <td><%= p.prenom %></td>
+            <td><%= p.sexe %></td>
+            <td><%= p.telephone %></td>
+            <td><%= new Date(p.date_naissance).toLocaleDateString('fr-FR') %></td>
+            <td><a href="/accueil/patients/<%= p.id %>" class="btn btn-ghost btn-sm">Voir →</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

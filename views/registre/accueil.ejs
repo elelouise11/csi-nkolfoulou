@@ -1,0 +1,31 @@
+<div class="page-header"><h1>📁 Registre documentaire</h1></div>
+
+<div class="alert alert-info">
+  ℹ️ Recherchez un patient pour accéder à sa trace complète : dossier médical, consultations, ordonnances, examens, factures, hospitalisations — dans tous les services confondus.
+</div>
+
+<div class="card">
+  <form action="/registre" method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Nom, prénom, n° dossier ou téléphone du patient..." value="<%= recherche %>" autofocus />
+    <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+  </form>
+
+  <% if (recherche && patients.length === 0) { %>
+    <p class="empty-state">Aucun patient trouvé pour "<%= recherche %>".</p>
+  <% } else if (patients.length > 0) { %>
+    <table class="data-table">
+      <thead><tr><th>N° Dossier</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th></th></tr></thead>
+      <tbody>
+        <% patients.forEach(p => { %>
+          <tr>
+            <td><%= p.numero_dossier %></td>
+            <td><%= p.nom %></td>
+            <td><%= p.prenom %></td>
+            <td><%= p.telephone %></td>
+            <td><a href="/registre/patient/<%= p.id %>" class="btn btn-primary btn-sm">📂 Voir la trace complète →</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

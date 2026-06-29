@@ -1,0 +1,49 @@
+<div class="page-header"><h1>Mes factures</h1></div>
+
+<div class="card">
+  <h2>Factures</h2>
+  <% if (factures.length === 0) { %>
+    <p class="empty-state">Aucune facture.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N° Facture</th><th>Date</th><th>Total</th><th>Payé</th><th>Statut</th></tr></thead>
+      <tbody>
+        <% factures.forEach(f => { %>
+          <tr>
+            <td><%= f.numero_facture %></td>
+            <td><%= new Date(f.created_at).toLocaleDateString('fr-FR') %></td>
+            <td><%= Number(f.montant_total).toLocaleString('fr-FR') %> FCFA</td>
+            <td><%= Number(f.montant_paye).toLocaleString('fr-FR') %> FCFA</td>
+            <td><span class="badge badge-<%= f.statut === 'paye' ? 'success' : 'warning' %>"><%= f.statut %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h2>Historique des paiements (reçus)</h2>
+  <% if (paiements.length === 0) { %>
+    <p class="empty-state">Aucun paiement enregistré.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N° Reçu</th><th>Date</th><th>Montant</th><th>Mode</th><th></th></tr></thead>
+      <tbody>
+        <% paiements.forEach(p => { %>
+          <tr>
+            <td><%= p.numero_recu %></td>
+            <td><%= new Date(p.created_at).toLocaleDateString('fr-FR') %></td>
+            <td><%= Number(p.montant).toLocaleString('fr-FR') %> FCFA</td>
+            <td><%= p.mode %></td>
+            <td>
+              <% if (p.pdf_path) { %>
+                <a href="<%= p.pdf_path %>" target="_blank" class="btn btn-ghost btn-sm">📄 Reçu</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

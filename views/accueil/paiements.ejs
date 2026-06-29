@@ -1,0 +1,73 @@
+<div class="page-header"><h1>Paiements</h1></div>
+
+<div class="card">
+  <h2>Factures en attente de règlement</h2>
+  <% if (factures.length === 0) { %>
+    <p class="empty-state">Aucune facture en attente.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>N° Facture</th><th>Patient</th><th>Total</th><th>Payé</th><th>Reste</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% factures.forEach(f => { %>
+          <tr>
+            <td><%= f.numero_facture %></td>
+            <td><%= f.prenom %> <%= f.nom %> (<%= f.numero_dossier %>)</td>
+            <td><%= Number(f.montant_total).toLocaleString('fr-FR') %> FCFA</td>
+            <td><%= Number(f.montant_paye).toLocaleString('fr-FR') %> FCFA</td>
+            <td><%= (Number(f.montant_total) - Number(f.montant_paye)).toLocaleString('fr-FR') %> FCFA</td>
+            <td><span class="badge badge-warning"><%= f.statut %></span></td>
+            <td>
+              <button class="btn btn-primary btn-sm" onclick="ouvrirModalPaiement('<%= f.id %>', '<%= (Number(f.montant_total) - Number(f.montant_paye)) %>')">Encaisser</button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div id="modalPaiement" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <h3>Encaisser un paiement</h3>
+    <form action="/accueil/paiements/encaisser" method="POST">
+      <input type="hidden" name="facture_id" id="modal_facture_id" />
+      <div class="form-group">
+        <label>Montant (FCFA)</label>
+        <input type="number" name="montant" id="modal_montant" class="form-control" required min="1" step="1" />
+      </div>
+      <div class="form-group">
+        <label>Mode de paiement</label>
+        <select name="mode" class="form-control" required>
+          <option value="especes">Espèces</option>
+          <option value="mobile_money">Mobile Money</option>
+          <option value="carte">Carte bancaire</option>
+          <option value="assurance">Assurance</option>
+          <option value="virement">Virement</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Référence transaction (optionnel)</label>
+        <input type="text" name="reference_transaction" class="form-control" />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="fermerModalPaiement()">Annuler</button>
+        <button type="submit" class="btn btn-success">Valider le paiement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-box { background: #fff; border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 420px; }
+</style>
+<script>
+function ouvrirModalPaiement(factureId, resteAPayer) {
+  document.getElementById('modal_facture_id').value = factureId;
+  document.getElementById('modal_montant').value = resteAPayer;
+  document.getElementById('modalPaiement').style.display = 'flex';
+}
+function fermerModalPaiement() {
+  document.getElementById('modalPaiement').style.display = 'none';
+}
+</script>

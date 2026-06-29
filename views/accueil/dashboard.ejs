@@ -1,0 +1,60 @@
+<div class="page-header">
+  <h1>Tableau de bord accueil</h1>
+  <a href="/accueil/patients/nouveau" class="btn btn-primary">+ Nouveau patient</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-icon">📅</span>
+    <div><span class="stat-value"><%= stats.rdv_aujourdhui %></span><span class="stat-label">RDV aujourd'hui</span></div>
+  </div>
+  <div class="stat-card" style="<%= stats.a_router > 0 ? 'border-left:4px solid var(--danger)' : '' %>">
+    <span class="stat-icon">🔀</span>
+    <div><span class="stat-value"><%= stats.a_router %></span><span class="stat-label">Réservations en ligne à router</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">⏳</span>
+    <div><span class="stat-value"><%= stats.en_attente %></span><span class="stat-label">En attente</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">✅</span>
+    <div><span class="stat-value"><%= stats.termines %></span><span class="stat-label">Consultations terminées</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🏥</span>
+    <div><span class="stat-value"><%= totalPatients %></span><span class="stat-label">Patients enregistrés</span></div>
+  </div>
+</div>
+
+<% if (stats.a_router > 0) { %>
+<div class="alert alert-warning" style="margin-top:1rem">
+  🔀 <strong><%= stats.a_router %> réservation(s) en ligne</strong> en attente de routage vers un médecin disponible.
+  <a href="/accueil/rendez-vous/a-router" style="margin-left:0.5rem; font-weight:600">Traiter maintenant →</a>
+</div>
+<% } %>
+
+<div class="card" style="margin-top:1.5rem">
+  <div class="card-header-flex">
+    <h2>Rendez-vous du jour</h2>
+    <a href="/accueil/file-attente" class="btn btn-outline btn-sm">Voir la file d'attente →</a>
+  </div>
+  <% if (rdvJour.length === 0) { %>
+    <p class="empty-state">Aucun rendez-vous programmé aujourd'hui.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Heure</th><th>Patient</th><th>Service</th><th>Type</th><th>Statut</th></tr></thead>
+      <tbody>
+        <% rdvJour.forEach(rdv => { %>
+          <tr>
+            <td><%= rdv.numero_file || '-' %></td>
+            <td><%= new Date(rdv.date_heure).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) %></td>
+            <td><%= rdv.prenom_patient %> <%= rdv.nom_patient %></td>
+            <td><%= rdv.service_nom || '-' %></td>
+            <td><%= rdv.type_rdv === 'teleconsultation' ? '💻' : '🏥' %></td>
+            <td><span class="badge badge-<%= rdv.statut === 'termine' ? 'success' : (rdv.statut === 'annule' ? 'danger' : 'warning') %>"><%= rdv.statut %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
