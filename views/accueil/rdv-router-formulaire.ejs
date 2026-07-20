@@ -1,17 +1,43 @@
 <div class="page-header"><h1>Router le rendez-vous</h1></div>
 
 <div class="card" style="margin-bottom:1.5rem">
-  <h2>Détails de la demande</h2>
+  <h2>Fiche du patient</h2>
   <div class="info-list">
     <div class="info-row"><span>Patient</span><strong><%= rdv.prenom_patient %> <%= rdv.nom_patient %></strong></div>
-    <div class="info-row"><span>Service</span><strong><%= rdv.service_nom %></strong></div>
-    <div class="info-row"><span>Date/heure souhaitée</span><strong><%= new Date(rdv.date_heure).toLocaleString('fr-FR') %></strong></div>
-    <div class="info-row"><span>Motif</span><strong><%= rdv.motif %></strong></div>
-    <% if (rdv.notes_internes) { %>
-      <div class="info-row"><span>Note</span><strong><%= rdv.notes_internes %></strong></div>
+    <% if (rdv.numero_dossier) { %>
+      <div class="info-row"><span>N° Dossier</span><strong><%= rdv.numero_dossier %></strong></div>
+    <% } else { %>
+      <div class="info-row"><span>N° Dossier</span><strong>Nouveau patient (compte créé automatiquement à la validation en ligne)</strong></div>
+    <% } %>
+    <div class="info-row"><span>Téléphone</span><strong><%= rdv.telephone_patient || 'N/C' %></strong></div>
+    <div class="info-row"><span>Email</span><strong><%= rdv.email_patient || 'N/C' %></strong></div>
+    <div class="info-row"><span>Date de naissance</span><strong><%= rdv.date_naissance_patient ? new Date(rdv.date_naissance_patient).toLocaleDateString('fr-FR') : 'N/C' %></strong></div>
+    <% if (rdv.patient_id_reel) { %>
+      <div class="info-row"><span>Dossier complet</span><a href="/accueil/patients/<%= rdv.patient_id_reel %>">Voir la fiche patient →</a></div>
     <% } %>
   </div>
 </div>
+
+<div class="card" style="margin-bottom:1.5rem">
+  <h2>Détails de la demande</h2>
+  <div class="info-list">
+    <div class="info-row"><span>Service</span><strong><%= rdv.service_nom %></strong></div>
+    <div class="info-row"><span>Date/heure souhaitée</span><strong><%= new Date(rdv.date_heure).toLocaleString('fr-FR') %></strong></div>
+    <div class="info-row-vertical"><span>Motif</span><p><%= rdv.motif %></p></div>
+    <% if (rdv.notes_internes) { %>
+      <div class="info-row-vertical"><span>Note</span><p><%= rdv.notes_internes %></p></div>
+    <% } %>
+  </div>
+  <% if (rdv.reponses_questionnaire && Object.keys(rdv.reponses_questionnaire).length > 0) { %>
+    <h3 style="margin-top:1rem;font-size:.95rem">Réponses au questionnaire</h3>
+    <div class="info-list">
+      <% Object.entries(rdv.reponses_questionnaire).forEach(([question, reponse]) => { %>
+        <div class="info-row"><span><%= question %></span><strong><%= reponse %></strong></div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
 
 <div class="card">
   <h2>Choisir un médecin disponible</h2>

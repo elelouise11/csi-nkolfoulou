@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>CSI Nkolfoulou</title>
+  <title>
+    <%= typeof title !=='undefined' ? title + ' — ' : '' %>CSI Nkolfoulou
+  </title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/css/main.css" />
   <link rel="stylesheet" href="/css/app.css" />
 </head>
+
 <body class="layout-app">
 
   <!-- SIDEBAR -->
@@ -19,105 +24,196 @@
     </div>
 
     <% if (utilisateurConnecte) { %>
-    <div class="sidebar-user">
-      <div class="user-avatar">
-        <% if (utilisateurConnecte.photo_path) { %>
-          <img src="<%= utilisateurConnecte.photo_path %>" alt="Photo" />
-        <% } else { %>
-          <span class="avatar-initiales"><%= utilisateurConnecte.prenom[0] %><%= utilisateurConnecte.nom[0] %></span>
-        <% } %>
+      <div class="sidebar-user">
+        <div class="user-avatar">
+          <% if (utilisateurConnecte.photo_path) { %>
+            <img src="<%= utilisateurConnecte.photo_path %>" alt="Photo" />
+            <% } else { %>
+              <span class="avatar-initiales">
+                <%= utilisateurConnecte.prenom[0] %>
+                  <%= utilisateurConnecte.nom[0] %>
+              </span>
+              <% } %>
+        </div>
+        <div>
+          <span class="user-name">
+            <%= utilisateurConnecte.prenom %>
+              <%= utilisateurConnecte.nom %>
+          </span>
+          <span class="badge badge-<%= utilisateurConnecte.role %> user-role">
+            <%= roleLabels[utilisateurConnecte.role] %>
+          </span>
+        </div>
       </div>
-      <div>
-        <span class="user-name"><%= utilisateurConnecte.prenom %> <%= utilisateurConnecte.nom %></span>
-        <span class="badge badge-<%= utilisateurConnecte.role %> user-role"><%= roleLabels[utilisateurConnecte.role] %></span>
-      </div>
-    </div>
-    <% } %>
-
-    <nav class="sidebar-nav">
-      <!-- ADMIN -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'administrateur') { %>
-        <a href="/admin/dashboard" class="nav-item <%= cheminActuel.startsWith('/admin/dashboard') ? 'active' : '' %>">📊 Tableau de bord</a>
-        <a href="/admin/utilisateurs" class="nav-item <%= cheminActuel.startsWith('/admin/utilisateurs') ? 'active' : '' %>">👥 Utilisateurs</a>
-        <a href="/admin/patients" class="nav-item <%= cheminActuel.startsWith('/admin/patients') ? 'active' : '' %>">🏥 Patients</a>
-        <a href="/admin/affectations" class="nav-item <%= cheminActuel.startsWith('/admin/affectations') ? 'active' : '' %>">🔄 Affectations temporaires</a>
-        <a href="/registre" class="nav-item <%= cheminActuel.startsWith('/registre') ? 'active' : '' %>">📁 Registre documentaire</a>
-        <a href="/admin/services" class="nav-item <%= cheminActuel.startsWith('/admin/services') ? 'active' : '' %>">🏗️ Services</a>
-        <a href="/admin/services-documentation" class="nav-item <%= cheminActuel.startsWith('/admin/services-documentation') ? 'active' : '' %>">📚 Documentation services</a>
-        <a href="/admin/statistiques" class="nav-item <%= cheminActuel.startsWith('/admin/statistiques') ? 'active' : '' %>">📈 Statistiques</a>
-        <a href="/admin/audit" class="nav-item <%= cheminActuel.startsWith('/admin/audit') ? 'active' : '' %>">🔍 Journal d'audit</a>
-        <a href="/admin/sauvegardes" class="nav-item <%= cheminActuel.startsWith('/admin/sauvegardes') ? 'active' : '' %>">💾 Sauvegardes</a>
-        <a href="/admin/parametres" class="nav-item <%= cheminActuel.startsWith('/admin/parametres') ? 'active' : '' %>">⚙️ Paramètres</a>
       <% } %>
 
-      <!-- MEDECIN -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'medecin') { %>
-        <a href="/medecin/dashboard" class="nav-item <%= cheminActuel.startsWith('/medecin/dashboard') ? 'active' : '' %>">📊 Tableau de bord</a>
-        <a href="/medecin/patients" class="nav-item <%= cheminActuel.startsWith('/medecin/patients') ? 'active' : '' %>">👤 Mes patients</a>
-        <a href="/medecin/rendez-vous" class="nav-item <%= cheminActuel.startsWith('/medecin/rendez-vous') ? 'active' : '' %>">📅 Rendez-vous</a>
-        <a href="/medecin/hospitalisations" class="nav-item <%= cheminActuel.startsWith('/medecin/hospitalisations') ? 'active' : '' %>">🛏️ Hospitalisations</a>
-      <% } %>
+        <nav class="sidebar-nav">
+          <!-- ADMIN -->
+          <% if (utilisateurConnecte && utilisateurConnecte.role==='administrateur' ) { %>
+            <a href="/admin/dashboard"
+              class="nav-item <%= cheminActuel.startsWith('/admin/dashboard') ? 'active' : '' %>"><i
+                class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+            <a href="/admin/utilisateurs"
+              class="nav-item <%= cheminActuel.startsWith('/admin/utilisateurs') ? 'active' : '' %>"><i
+                class="bi bi-people"></i><span>Utilisateurs</span></a>
+            <a href="/admin/patients"
+              class="nav-item <%= cheminActuel.startsWith('/admin/patients') ? 'active' : '' %>"><i
+                class="bi bi-hospital"></i><span>Patients</span></a>
+            <a href="/admin/affectations"
+              class="nav-item <%= cheminActuel.startsWith('/admin/affectations') ? 'active' : '' %>"><i
+                class="bi bi-arrow-left-right"></i><span>Affectations temporaires</span></a>
+            <a href="/registre" class="nav-item <%= cheminActuel.startsWith('/registre') ? 'active' : '' %>"><i
+                class="bi bi-folder2-open"></i><span>Registre documentaire</span></a>
+            <a href="/accueil/scanner-dossier"
+              class="nav-item <%= cheminActuel.startsWith('/accueil/scanner-dossier') ? 'active' : '' %>"><i
+                class="bi bi-qr-code-scan"></i><span>Scanner un dossier</span></a>
+            <a href="/admin/services"
+              class="nav-item <%= cheminActuel.startsWith('/admin/services') ? 'active' : '' %>"><i
+                class="bi bi-diagram-3"></i><span>Services</span></a>
+            <a href="/admin/services-documentation"
+              class="nav-item <%= cheminActuel.startsWith('/admin/services-documentation') ? 'active' : '' %>"><i
+                class="bi bi-journal-richtext"></i><span>Documentation services</span></a>
+            <a href="/admin/statistiques"
+              class="nav-item <%= cheminActuel.startsWith('/admin/statistiques') ? 'active' : '' %>"><i
+                class="bi bi-graph-up-arrow"></i><span>Statistiques</span></a>
+            <a href="/admin/audit" class="nav-item <%= cheminActuel.startsWith('/admin/audit') ? 'active' : '' %>"><i
+                class="bi bi-clock-history"></i><span>Journal d'audit</span></a>
+            <a href="/admin/sauvegardes"
+              class="nav-item <%= cheminActuel.startsWith('/admin/sauvegardes') ? 'active' : '' %>"><i
+                class="bi bi-cloud-arrow-down"></i><span>Sauvegardes</span></a>
+            <a href="/admin/parametres"
+              class="nav-item <%= cheminActuel.startsWith('/admin/parametres') ? 'active' : '' %>"><i
+                class="bi bi-gear"></i><span>Paramètres</span></a>
+            <% } %>
 
-      <!-- INFIRMIER -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'infirmier') { %>
-        <a href="/infirmier/dashboard" class="nav-item <%= cheminActuel.startsWith('/infirmier/dashboard') ? 'active' : '' %>">📊 Tableau de bord</a>
-        <a href="/infirmier/patients" class="nav-item <%= cheminActuel.startsWith('/infirmier/patients') ? 'active' : '' %>">👤 Patients du jour</a>
-        <a href="/infirmier/hospitalisations" class="nav-item <%= cheminActuel.startsWith('/infirmier/hospitalisations') ? 'active' : '' %>">🛏️ Hospitalisations</a>
-      <% } %>
+              <!-- MEDECIN -->
+              <% if (utilisateurConnecte && utilisateurConnecte.role==='medecin' ) { %>
+                <a href="/medecin/dashboard"
+                  class="nav-item <%= cheminActuel.startsWith('/medecin/dashboard') ? 'active' : '' %>"><i
+                    class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+                <a href="/medecin/patients"
+                  class="nav-item <%= cheminActuel.startsWith('/medecin/patients') ? 'active' : '' %>"><i
+                    class="bi bi-person-vcard"></i><span>Mes patients</span></a>
+                <a href="/medecin/rendez-vous"
+                  class="nav-item <%= cheminActuel.startsWith('/medecin/rendez-vous') ? 'active' : '' %>"><i
+                    class="bi bi-calendar3"></i><span>Rendez-vous</span></a>
+                <a href="/medecin/hospitalisations"
+                  class="nav-item <%= cheminActuel.startsWith('/medecin/hospitalisations') ? 'active' : '' %>"><i
+                    class="bi bi-clipboard2-pulse"></i><span>Hospitalisations</span></a>
+                <% } %>
 
-      <!-- LABORANTIN -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'laborantin') { %>
-        <a href="/laborantin/dashboard" class="nav-item <%= cheminActuel.startsWith('/laborantin/dashboard') ? 'active' : '' %>">📊 Tableau de bord</a>
-        <a href="/laborantin/examens" class="nav-item <%= cheminActuel.startsWith('/laborantin/examens') ? 'active' : '' %>">🔬 Examens</a>
-        <a href="/laborantin/resultats" class="nav-item <%= cheminActuel.startsWith('/laborantin/resultats') ? 'active' : '' %>">📋 Résultats</a>
-      <% } %>
+                  <!-- INFIRMIER -->
+                  <% if (utilisateurConnecte && utilisateurConnecte.role==='infirmier' ) { %>
+                    <a href="/infirmier/dashboard"
+                      class="nav-item <%= cheminActuel.startsWith('/infirmier/dashboard') ? 'active' : '' %>"><i
+                        class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+                    <a href="/infirmier/patients"
+                      class="nav-item <%= cheminActuel.startsWith('/infirmier/patients') ? 'active' : '' %>"><i
+                        class="bi bi-person-vcard"></i><span>Patients du jour</span></a>
+                    <a href="/infirmier/hospitalisations"
+                      class="nav-item <%= cheminActuel.startsWith('/infirmier/hospitalisations') ? 'active' : '' %>"><i
+                        class="bi bi-clipboard2-pulse"></i><span>Hospitalisations</span></a>
+                    <% } %>
 
-      <!-- PHARMACIEN -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'pharmacien') { %>
-        <a href="/pharmacien/dashboard" class="nav-item <%= cheminActuel.startsWith('/pharmacien/dashboard') ? 'active' : '' %>">📊 Tableau de bord</a>
-        <a href="/pharmacien/ordonnances" class="nav-item <%= cheminActuel.startsWith('/pharmacien/ordonnances') ? 'active' : '' %>">💊 Ordonnances</a>
-        <a href="/pharmacien/stocks" class="nav-item <%= cheminActuel.startsWith('/pharmacien/stocks') ? 'active' : '' %>">📦 Stocks</a>
-        <a href="/pharmacien/medicaments" class="nav-item <%= cheminActuel.startsWith('/pharmacien/medicaments') ? 'active' : '' %>">🧪 Médicaments</a>
-      <% } %>
+                      <!-- LABORANTIN -->
+                      <% if (utilisateurConnecte && utilisateurConnecte.role==='laborantin' ) { %>
+                        <a href="/laborantin/dashboard"
+                          class="nav-item <%= cheminActuel.startsWith('/laborantin/dashboard') ? 'active' : '' %>"><i
+                            class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+                        <a href="/laborantin/examens"
+                          class="nav-item <%= cheminActuel.startsWith('/laborantin/examens') ? 'active' : '' %>"><i
+                            class="bi bi-eyedropper"></i><span>Examens</span></a>
+                        <a href="/laborantin/resultats"
+                          class="nav-item <%= cheminActuel.startsWith('/laborantin/resultats') ? 'active' : '' %>"><i
+                            class="bi bi-file-earmark-medical"></i><span>Résultats</span></a>
+                        <% } %>
 
-      <!-- ACCUEIL -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'accueil') { %>
-        <a href="/accueil/dashboard" class="nav-item <%= cheminActuel.startsWith('/accueil/dashboard') ? 'active' : '' %>">📊 Tableau de bord</a>
-        <a href="/accueil/patients" class="nav-item <%= cheminActuel.startsWith('/accueil/patients') ? 'active' : '' %>">🏥 Enregistrer patient</a>
-        <a href="/accueil/rendez-vous/a-router" class="nav-item <%= cheminActuel.includes('a-router') ? 'active' : '' %>">🔀 Réservations en ligne</a>
-        <a href="/accueil/rendez-vous" class="nav-item <%= (cheminActuel.startsWith('/accueil/rendez-vous') && !cheminActuel.includes('a-router')) ? 'active' : '' %>">📅 Rendez-vous du jour</a>
-        <a href="/accueil/file-attente" class="nav-item <%= cheminActuel.startsWith('/accueil/file') ? 'active' : '' %>">⏳ File d'attente</a>
-        <a href="/registre" class="nav-item <%= cheminActuel.startsWith('/registre') ? 'active' : '' %>">📁 Registre documentaire</a>
-        <a href="/accueil/paiements" class="nav-item <%= cheminActuel.startsWith('/accueil/paiements') ? 'active' : '' %>">💰 Paiements</a>
-      <% } %>
+                          <!-- PHARMACIEN -->
+                          <% if (utilisateurConnecte && utilisateurConnecte.role==='pharmacien' ) { %>
+                            <a href="/pharmacien/dashboard"
+                              class="nav-item <%= cheminActuel.startsWith('/pharmacien/dashboard') ? 'active' : '' %>"><i
+                                class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+                            <a href="/pharmacien/ordonnances"
+                              class="nav-item <%= cheminActuel.startsWith('/pharmacien/ordonnances') ? 'active' : '' %>"><i
+                                class="bi bi-capsule"></i><span>Ordonnances</span></a>
+                            <a href="/pharmacien/stocks"
+                              class="nav-item <%= cheminActuel.startsWith('/pharmacien/stocks') ? 'active' : '' %>"><i
+                                class="bi bi-box-seam"></i><span>Stocks</span></a>
+                            <a href="/pharmacien/medicaments"
+                              class="nav-item <%= cheminActuel.startsWith('/pharmacien/medicaments') ? 'active' : '' %>"><i
+                                class="bi bi-flask"></i><span>Médicaments</span></a>
+                            <% } %>
 
-      <!-- PATIENT -->
-      <% if (utilisateurConnecte && utilisateurConnecte.role === 'patient') { %>
-        <a href="/patient/dashboard" class="nav-item <%= cheminActuel.startsWith('/patient/dashboard') ? 'active' : '' %>">📊 Mon tableau de bord</a>
-        <a href="/patient/rendez-vous" class="nav-item <%= cheminActuel.startsWith('/patient/rendez-vous') ? 'active' : '' %>">📅 Mes rendez-vous</a>
-        <a href="/patient/dossier" class="nav-item <%= cheminActuel.startsWith('/patient/dossier') ? 'active' : '' %>">📋 Mon dossier</a>
-        <a href="/patient/ordonnances" class="nav-item <%= cheminActuel.startsWith('/patient/ordonnances') ? 'active' : '' %>">💊 Mes ordonnances</a>
-        <a href="/patient/factures" class="nav-item <%= cheminActuel.startsWith('/patient/factures') ? 'active' : '' %>">💰 Mes factures</a>
-        <a href="/reservation/motif" class="nav-item">📅 Prendre rendez-vous</a>
-      <% } %>
-    </nav>
+                              <!-- ACCUEIL -->
+                              <% if (utilisateurConnecte && utilisateurConnecte.role==='accueil' ) { %>
+                                <a href="/accueil/dashboard"
+                                  class="nav-item <%= cheminActuel.startsWith('/accueil/dashboard') ? 'active' : '' %>"><i
+                                    class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+                                <a href="/accueil/patients"
+                                  class="nav-item <%= cheminActuel.startsWith('/accueil/patients') ? 'active' : '' %>"><i
+                                    class="bi bi-person-plus"></i><span>Enregistrer patient</span></a>
+                                <a href="/accueil/rendez-vous/a-router"
+                                  class="nav-item <%= cheminActuel.includes('a-router') ? 'active' : '' %>"><i
+                                    class="bi bi-shuffle"></i><span>Réservations en ligne</span></a>
+                                <a href="/accueil/rendez-vous"
+                                  class="nav-item <%= (cheminActuel.startsWith('/accueil/rendez-vous') && !cheminActuel.includes('a-router') && !cheminActuel.includes('/tous')) ? 'active' : '' %>"><i
+                                    class="bi bi-calendar3"></i><span>Rendez-vous du jour</span></a>
+                                <a href="/accueil/rendez-vous/tous"
+                                  class="nav-item <%= cheminActuel.includes('/rendez-vous/tous') ? 'active' : '' %>"><i
+                                    class="bi bi-calendar-week"></i><span>Tous les rendez-vous</span></a>
+                                <a href="/accueil/file-attente"
+                                  class="nav-item <%= cheminActuel.startsWith('/accueil/file') ? 'active' : '' %>"><i
+                                    class="bi bi-hourglass-split"></i><span>File d'attente</span></a>
+                                <a href="/registre"
+                                  class="nav-item <%= cheminActuel.startsWith('/registre') ? 'active' : '' %>"><i
+                                    class="bi bi-folder2-open"></i><span>Registre documentaire</span></a>
+                                <a href="/accueil/scanner-dossier"
+                                  class="nav-item <%= cheminActuel.startsWith('/accueil/scanner-dossier') ? 'active' : '' %>"><i
+                                    class="bi bi-qr-code-scan"></i><span>Scanner un dossier</span></a>
+                                <a href="/accueil/paiements"
+                                  class="nav-item <%= cheminActuel.startsWith('/accueil/paiements') ? 'active' : '' %>"><i
+                                    class="bi bi-cash-coin"></i><span>Paiements</span></a>
+                                <% } %>
 
-    <div class="sidebar-footer">
-      <form action="/deconnexion" method="POST">
-        <button type="submit" class="btn-deconnexion">🚪 Déconnexion</button>
-      </form>
-    </div>
+                                  <!-- PATIENT -->
+                                  <% if (utilisateurConnecte && utilisateurConnecte.role==='patient' ) { %>
+                                    <a href="/patient/dashboard"
+                                      class="nav-item <%= cheminActuel.startsWith('/patient/dashboard') ? 'active' : '' %>"><i
+                                        class="bi bi-speedometer2"></i><span>Mon tableau de bord</span></a>
+                                    <a href="/patient/rendez-vous"
+                                      class="nav-item <%= cheminActuel.startsWith('/patient/rendez-vous') ? 'active' : '' %>"><i
+                                        class="bi bi-calendar3"></i><span>Mes rendez-vous</span></a>
+                                    <a href="/patient/dossier"
+                                      class="nav-item <%= cheminActuel.startsWith('/patient/dossier') ? 'active' : '' %>"><i
+                                        class="bi bi-file-earmark-medical"></i><span>Mon dossier</span></a>
+                                    <a href="/patient/ordonnances"
+                                      class="nav-item <%= cheminActuel.startsWith('/patient/ordonnances') ? 'active' : '' %>"><i
+                                        class="bi bi-capsule"></i><span>Mes ordonnances</span></a>
+                                    <a href="/patient/factures"
+                                      class="nav-item <%= cheminActuel.startsWith('/patient/factures') ? 'active' : '' %>"><i
+                                        class="bi bi-receipt"></i><span>Mes factures</span></a>
+                                    <a href="/reservation/motif" class="nav-item"><i
+                                        class="bi bi-calendar-plus"></i><span>Prendre rendez-vous</span></a>
+                                    <% } %>
+        </nav>
+
+        <div class="sidebar-footer">
+          <form action="/deconnexion" method="POST">
+            <button type="submit" class="btn-deconnexion"><i
+                class="bi bi-box-arrow-right"></i><span>Déconnexion</span></button>
+          </form>
+        </div>
   </aside>
 
   <!-- CONTENU PRINCIPAL -->
   <div class="main-content">
     <header class="topbar">
-      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu">☰</button>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu"><i class="bi bi-list"></i></button>
       <div class="topbar-right">
         <span class="topbar-heure" id="horloge"></span>
         <div class="notif-bell-wrapper">
           <button id="notifBell" class="notif-bell" aria-label="Notifications">
-            🔔<span id="notifBadge" class="notif-badge" style="display:none">0</span>
+            <i class="bi bi-bell"></i><span id="notifBadge" class="notif-badge" style="display:none">0</span>
           </button>
           <div id="notifPanel" class="notif-panel" style="display:none">
             <div class="notif-panel-header">
@@ -130,28 +226,38 @@
           </div>
         </div>
         <% if (utilisateurConnecte) { %>
-          <span class="topbar-user"><%= utilisateurConnecte.prenom %> <%= utilisateurConnecte.nom %></span>
-        <% } %>
+          <span class="topbar-user">
+            <%= utilisateurConnecte.prenom %>
+              <%= utilisateurConnecte.nom %>
+          </span>
+          <% } %>
       </div>
     </header>
 
-    <% if (messagesErreur && messagesErreur.length > 0) { %>
+    <% if (messagesErreur && messagesErreur.length> 0) { %>
       <div style="padding:0 2rem;margin-top:.75rem">
-        <% messagesErreur.forEach(m => { %><div class="alert alert-danger"><%= m %></div><% }) %>
+        <% messagesErreur.forEach(m=> { %><div class="alert alert-danger">
+            <%= m %>
+          </div>
+          <% }) %>
       </div>
-    <% } %>
-    <% if (messagesSucces && messagesSucces.length > 0) { %>
-      <div style="padding:0 2rem;margin-top:.75rem">
-        <% messagesSucces.forEach(m => { %><div class="alert alert-success"><%= m %></div><% }) %>
-      </div>
-    <% } %>
+      <% } %>
+        <% if (messagesSucces && messagesSucces.length> 0) { %>
+          <div style="padding:0 2rem;margin-top:.75rem">
+            <% messagesSucces.forEach(m=> { %><div class="alert alert-success">
+                <%= m %>
+              </div>
+              <% }) %>
+          </div>
+          <% } %>
 
-    <div class="page-content"><%- body %></div>
+            <div class="page-content"><%- body %></div>
   </div>
 
   <%- include('chatbot-widget') %>
-  <script src="/js/main.js"></script>
-  <script src="/js/app.js"></script>
-  <script src="/js/notifications.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/notifications.js"></script>
 </body>
+
 </html>

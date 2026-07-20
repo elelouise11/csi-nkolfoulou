@@ -11,6 +11,7 @@ router.get('/rendez-vous', patientController.mesRendezVous);
 router.post('/rendez-vous/:id/annuler', patientController.annulerRendezVous);
 router.get('/rendez-vous/:rdvId/teleconsultation/rejoindre', patientController.rejoindreTeleconsultation);
 router.get('/dossier', patientController.monDossier);
+router.get('/dossier/telecharger-pdf', patientController.telechargerMonDossierPdf);
 router.get('/ordonnances', patientController.mesOrdonnances);
 router.get('/factures', patientController.mesFactures);
 

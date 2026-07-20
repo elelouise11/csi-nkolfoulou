@@ -1,0 +1,130 @@
+<div class="page-header">
+    <h1>Scanner un dossier patient</h1>
+</div>
+
+<div class="card" style="max-width:520px;margin:0 auto">
+    <h2>1. Scanner le QR code</h2>
+    <p style="color:var(--ink-500);font-size:.85rem;margin-bottom:1rem">
+        Autorise la caméra pour scanner le QR code du patient, ou saisis directement son numéro de dossier ci-dessous.
+    </p>
+
+    <div id="lecteurQr" style="width:100%;max-width:400px;margin:0 auto 1rem"></div>
+
+    <div class="form-group">
+        <label>Numéro de dossier (si pas de caméra disponible)</label>
+        <div style="display:flex;gap:.5rem">
+            <input type="text" id="inputNumeroDossier" class="form-control" placeholder="Ex : CSI-2026-000123" />
+            <button id="btnValiderNumero" class="btn btn-primary">Valider</button>
+        </div>
+    </div>
+
+    <p id="messageScan" style="font-size:.85rem;color:var(--danger);margin-top:.5rem"></p>
+
+    <div id="zoneResultat" style="margin-top:1.5rem"></div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    (function () {
+        const zoneResultat = document.getElementById('zoneResultat');
+        const messageScan = document.getElementById('messageScan');
+        const inputNumeroDossier = document.getElementById('inputNumeroDossier');
+        const btnValiderNumero = document.getElementById('btnValiderNumero');
+        const medecins = <% - JSON.stringify(medecins) %>;
+
+        async function traiterCode(code) {
+            messageScan.textContent = 'Recherche du patient…';
+            zoneResultat.innerHTML = '';
+            try {
+                const res = await fetch('/accueil/scanner-dossier/generer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json();
+                if (!data.succes) {
+                    messageScan.textContent = data.message || 'Patient introuvable.';
+                    return;
+                }
+                messageScan.textContent = '';
+                afficherResultat(data);
+            } catch (e) {
+                messageScan.textContent = 'Erreur réseau, veuillez réessayer.';
+            }
+        }
+
+        function afficherResultat(data) {
+            let optionsMedecins = '<option value="">-- Choisir un médecin --</option>';
+            medecins.forEach(function (m) {
+                optionsMedecins += '<option value="' + m.id + '">Dr. ' + m.prenom + ' ' + m.nom + (m.specialite ? ' — ' + m.specialite : '') + '</option>';
+            });
+
+            zoneResultat.innerHTML = `
+      <div class="info-list">
+        <div class="info-row"><span>N° Dossier</span><strong>${data.patient.numero_dossier}</strong></div>
+        <div class="info-row"><span>Patient</span><strong>${data.patient.prenom} ${data.patient.nom}</strong></div>
+      </div>
+      <a href="${data.pdfUrl}" target="_blank" class="btn btn-primary btn-large" style="margin-top:1rem;width:100%">
+        📄 Télécharger le dossier médical (PDF)
+      </a>
+      <p style="color:var(--ink-500);font-size:.78rem;margin-top:.75rem">
+        Cette action a été enregistrée dans le registre documentaire.
+      </p>
+      <div style="margin-top:1.25rem;border-top:1px solid var(--ink-100);padding-top:1.25rem">
+        <label class="form-label">Envoyer ce dossier à un médecin</label>
+        <div style="display:flex;gap:.5rem">
+          <select id="selectMedecinEnvoi" class="form-control">${optionsMedecins}</select>
+          <button id="btnEnvoyerMedecin" class="btn btn-primary">Envoyer</button>
+        </div>
+        <p id="messageEnvoi" style="font-size:.78rem;margin-top:.5rem"></p>
+      </div>`;
+
+            document.getElementById('btnEnvoyerMedecin').addEventListener('click', async function () {
+                const medecinId = document.getElementById('selectMedecinEnvoi').value;
+                const messageEnvoi = document.getElementById('messageEnvoi');
+                if (!medecinId) { messageEnvoi.textContent = 'Choisissez un médecin.'; return; }
+                messageEnvoi.textContent = 'Envoi en cours…';
+                try {
+                    const resEnvoi = await fetch('/accueil/scanner-dossier/envoyer-medecin', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ patientId: data.patient.id, medecinId: medecinId })
+                    });
+                    const dataEnvoi = await resEnvoi.json();
+                    messageEnvoi.textContent = dataEnvoi.succes
+                        ? 'Dossier envoyé à Dr. ' + dataEnvoi.medecin.prenom + ' ' + dataEnvoi.medecin.nom + '.'
+                        : (dataEnvoi.message || "Erreur lors de l'envoi.");
+                } catch (e) {
+                    messageEnvoi.textContent = 'Erreur réseau, veuillez réessayer.';
+                }
+            });
+        }
+
+        btnValiderNumero.addEventListener('click', function () {
+            const valeur = inputNumeroDossier.value.trim();
+            if (!valeur) { messageScan.textContent = 'Merci de saisir un numéro de dossier.'; return; }
+            traiterCode(valeur);
+        });
+
+        inputNumeroDossier.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); btnValiderNumero.click(); }
+        });
+
+        // Lecteur caméra (best-effort : si aucune caméra n'est disponible, la saisie manuelle suffit)
+        if (typeof Html5Qrcode !== 'undefined') {
+            const lecteur = new Html5Qrcode('lecteurQr');
+            Html5Qrcode.getCameras().then(function (cameras) {
+                if (cameras && cameras.length > 0) {
+                    lecteur.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: 250 },
+                        function (texteDecode) {
+                            lecteur.pause(true);
+                            traiterCode(texteDecode);
+                        }
+                    ).catch(function () { /* pas de caméra disponible : la saisie manuelle reste utilisable */ });
+                }
+            }).catch(function () { /* pas de caméra détectée */ });
+        }
+    })();
+</script>

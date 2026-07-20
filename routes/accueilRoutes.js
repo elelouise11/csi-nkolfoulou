@@ -14,7 +14,12 @@ router.post('/patients/nouveau', accueilController.creerPatient);
 router.get('/patients/scan/:uuid', accueilController.rechercherParQrCode);
 router.get('/patients/:id', accueilController.afficherPatient);
 
+router.get('/scanner-dossier', accueilController.afficherScannerDossier);
+router.post('/scanner-dossier/generer', accueilController.genererDossierDepuisScan);
+router.post('/scanner-dossier/envoyer-medecin', accueilController.envoyerDossierAuMedecin);
+
 router.get('/rendez-vous', accueilController.fileAttente);
+router.get('/rendez-vous/tous', accueilController.tousLesRendezVous);
 router.get('/rendez-vous/a-router', accueilController.rdvARouter);
 router.get('/rendez-vous/:id/router', accueilController.afficherRoutageRdv);
 router.post('/rendez-vous/:id/router', accueilController.routerRdv);

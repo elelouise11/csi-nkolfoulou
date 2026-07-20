@@ -4,6 +4,8 @@
  * documents et factures, ainsi que de prendre de nouveaux RDV.
  */
 const { pool } = require('../config/database');
+const { recupererDossierComplet } = require('../utils/dossierMedical');
+const { genererPdfDossierMedical } = require('../utils/pdf');
 
 function getPatientId(req) {
   return req.session.utilisateur.patientId;
@@ -131,8 +133,11 @@ async function monDossier(req, res) {
       [patientId]
     );
 
+    const patientRes = await pool.query('SELECT * FROM patients WHERE id = $1', [patientId]);
+
     res.render('patient/dossier', {
       title: 'Mon dossier médical', layout: 'partials/layout-app',
+      patient: patientRes.rows[0] || null,
       dossier, allergies, vaccinations, maladiesChroniques, consultations,
       documents: documentsRes.rows
     });
@@ -140,6 +145,35 @@ async function monDossier(req, res) {
     console.error('[Patient] Erreur dossier médical :', err);
     req.flash('erreur', 'Erreur lors du chargement de votre dossier médical.');
     res.redirect('/patient/dashboard');
+  }
+}
+
+/** Génère et télécharge le dossier médical complet du patient connecté, au format PDF */
+async function telechargerMonDossierPdf(req, res) {
+  const patientId = getPatientId(req);
+  if (!patientId) {
+    req.flash('erreur', 'Aucun dossier patient associé à ce compte.');
+    return res.redirect('/patient/dashboard');
+  }
+  try {
+    const donnees = await recupererDossierComplet(patientId);
+    if (!donnees.patient) {
+      req.flash('erreur', 'Dossier introuvable.');
+      return res.redirect('/patient/dashboard');
+    }
+    const pdfPath = await genererPdfDossierMedical(donnees);
+
+    await pool.query(
+      `INSERT INTO registre_documentaire (patient_id, type_action, effectue_par, details)
+       VALUES ($1, 'export_pdf', $2, $3)`,
+      [patientId, req.session.utilisateur.id, `Dossier médical téléchargé par le patient lui-même (N° ${donnees.patient.numero_dossier})`]
+    );
+
+    res.redirect(pdfPath);
+  } catch (err) {
+    console.error('[Patient] Erreur téléchargement dossier PDF :', err);
+    req.flash('erreur', 'Erreur lors de la génération de votre dossier médical.');
+    res.redirect('/patient/dossier');
   }
 }
 
@@ -209,6 +243,6 @@ async function rejoindreTeleconsultation(req, res) {
 }
 
 module.exports = {
-  dashboard, mesRendezVous, annulerRendezVous, monDossier, mesOrdonnances, mesFactures,
+  dashboard, mesRendezVous, annulerRendezVous, monDossier, telechargerMonDossierPdf, mesOrdonnances, mesFactures,
   rejoindreTeleconsultation
 };

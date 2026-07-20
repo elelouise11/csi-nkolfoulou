@@ -7,7 +7,8 @@ const dayjs = require('dayjs');
 const { pool } = require('../config/database');
 const { genererNumeroDossier, genererNumeroSimple } = require('../utils/numerotation');
 const { genererQRCodePatient } = require('../utils/qrcode');
-const { genererPdfRecu } = require('../utils/pdf');
+const { genererPdfRecu, genererPdfDossierMedical } = require('../utils/pdf');
+const { recupererDossierComplet } = require('../utils/dossierMedical');
 const { notifierUtilisateur, notifierPatient } = require('../utils/notifications');
 const { journaliserModification } = require('../utils/audit');
 
@@ -53,6 +54,102 @@ async function dashboard(req, res) {
       title: 'Tableau de bord accueil', layout: 'partials/layout-app',
       rdvJour: [], stats: { rdv_aujourdhui: 0, en_attente: 0, termines: 0, a_router: 0 }, totalPatients: 0
     });
+  }
+}
+
+async function afficherScannerDossier(req, res) {
+  const medecinsRes = await pool.query(
+    "SELECT id, nom, prenom, specialite FROM utilisateurs WHERE role = 'medecin' AND statut = 'actif' ORDER BY nom"
+  );
+  res.render('accueil/scanner-dossier', {
+    title: 'Scanner un dossier patient', layout: 'partials/layout-app',
+    medecins: medecinsRes.rows
+  });
+}
+
+/** Reçoit le code scanné (UUID du QR) ou un numéro de dossier saisi manuellement,
+ *  retrouve le patient, génère son dossier médical complet en PDF et journalise l'action. */
+async function genererDossierDepuisScan(req, res) {
+  try {
+    const { code } = req.body;
+    if (!code) {
+      return res.status(400).json({ succes: false, message: 'Aucun code fourni.' });
+    }
+
+    let uuid = null;
+    let numeroDossier = null;
+    try {
+      const donneesQr = JSON.parse(code);
+      uuid = donneesQr.uuid || null;
+      numeroDossier = donneesQr.dossier || null;
+    } catch (e) {
+      numeroDossier = code.trim();
+    }
+
+    const patientRes = uuid
+      ? await pool.query('SELECT * FROM patients WHERE uuid = $1', [uuid])
+      : await pool.query('SELECT * FROM patients WHERE numero_dossier = $1', [numeroDossier]);
+
+    if (patientRes.rowCount === 0) {
+      return res.status(404).json({ succes: false, message: 'Patient introuvable pour ce code/numéro.' });
+    }
+    const patient = patientRes.rows[0];
+
+    const donnees = await recupererDossierComplet(patient.id);
+    const pdfPath = await genererPdfDossierMedical(donnees);
+
+    await pool.query(
+      `INSERT INTO registre_documentaire (patient_id, type_action, effectue_par, details)
+       VALUES ($1, 'export_pdf', $2, $3)`,
+      [patient.id, req.session.utilisateur.id, `Dossier médical généré depuis le scanner de l'accueil (N° ${patient.numero_dossier})`]
+    );
+
+    res.json({
+      succes: true,
+      patient: { id: patient.id, numero_dossier: patient.numero_dossier, nom: patient.nom, prenom: patient.prenom },
+      pdfUrl: pdfPath
+    });
+  } catch (err) {
+    console.error('[Accueil] Erreur génération dossier depuis scan :', err);
+    res.status(500).json({ succes: false, message: 'Erreur lors de la génération du dossier.' });
+  }
+}
+
+/** Envoie le dossier médical d'un patient à un médecin choisi (notification + traçabilité) */
+async function envoyerDossierAuMedecin(req, res) {
+  try {
+    const { patientId, medecinId } = req.body;
+    const patientRes = await pool.query('SELECT * FROM patients WHERE id = $1', [patientId]);
+    if (patientRes.rowCount === 0) {
+      return res.status(404).json({ succes: false, message: 'Patient introuvable.' });
+    }
+    const medecinRes = await pool.query("SELECT * FROM utilisateurs WHERE id = $1 AND role = 'medecin'", [medecinId]);
+    if (medecinRes.rowCount === 0) {
+      return res.status(404).json({ succes: false, message: 'Médecin introuvable.' });
+    }
+    const patient = patientRes.rows[0];
+    const medecin = medecinRes.rows[0];
+
+    const donnees = await recupererDossierComplet(patient.id);
+    const pdfPath = await genererPdfDossierMedical(donnees);
+
+    await pool.query(
+      `INSERT INTO registre_documentaire (patient_id, type_action, utilisateur_destinataire_id, effectue_par, details)
+       VALUES ($1, 'envoi_service', $2, $3, $4)`,
+      [patient.id, medecinId, req.session.utilisateur.id, `Dossier médical envoyé au Dr. ${medecin.prenom} ${medecin.nom} à la demande de l'accueil (N° ${patient.numero_dossier})`]
+    );
+
+    await notifierUtilisateur(
+      medecinId,
+      "Dossier médical transmis par l'accueil",
+      `Le dossier médical de ${patient.prenom} ${patient.nom} (N° ${patient.numero_dossier}) vous a été transmis.`,
+      pdfPath
+    );
+
+    res.json({ succes: true, pdfUrl: pdfPath, medecin: { nom: medecin.nom, prenom: medecin.prenom } });
+  } catch (err) {
+    console.error('[Accueil] Erreur envoi dossier au médecin :', err);
+    res.status(500).json({ succes: false, message: "Erreur lors de l'envoi du dossier." });
   }
 }
 
@@ -192,6 +289,31 @@ async function rechercherParQrCode(req, res) {
     res.json({ trouve: true, patient: result.rows[0] });
   } catch (err) {
     res.status(500).json({ trouve: false, erreur: err.message });
+  }
+}
+
+async function tousLesRendezVous(req, res) {
+  try {
+    const rdvRes = await pool.query(
+      `SELECT rv.*, s.nom AS service_nom,
+              COALESCE(p.nom, rv.nom_provisoire) AS nom_patient,
+              COALESCE(p.prenom, rv.prenom_provisoire) AS prenom_patient,
+              COALESCE(p.telephone, rv.telephone_provisoire) AS telephone_patient,
+              u.nom AS medecin_nom, u.prenom AS medecin_prenom
+       FROM rendez_vous rv
+       LEFT JOIN patients p ON p.id = rv.patient_id
+       LEFT JOIN services s ON s.id = rv.service_id
+       LEFT JOIN utilisateurs u ON u.id = rv.medecin_id
+       WHERE rv.date_heure >= CURRENT_DATE AND rv.statut != 'annule'
+       ORDER BY rv.date_heure ASC`
+    );
+    res.render('accueil/tous-rendez-vous', {
+      title: 'Tous les rendez-vous', layout: 'partials/layout-app',
+      rendezVous: rdvRes.rows
+    });
+  } catch (err) {
+    console.error('[Accueil] Erreur liste tous RDV :', err);
+    res.render('accueil/tous-rendez-vous', { title: 'Tous les rendez-vous', layout: 'partials/layout-app', rendezVous: [] });
   }
 }
 
@@ -347,7 +469,11 @@ async function afficherRoutageRdv(req, res) {
     const rdvRes = await pool.query(
       `SELECT rv.*, s.nom AS service_nom, s.id AS service_id,
               COALESCE(p.nom, rv.nom_provisoire) AS nom_patient,
-              COALESCE(p.prenom, rv.prenom_provisoire) AS prenom_patient
+              COALESCE(p.prenom, rv.prenom_provisoire) AS prenom_patient,
+              COALESCE(p.telephone, rv.telephone_provisoire) AS telephone_patient,
+              COALESCE(p.email, rv.email_provisoire) AS email_patient,
+              COALESCE(p.date_naissance, rv.date_naissance_provisoire) AS date_naissance_patient,
+              p.id AS patient_id_reel, p.numero_dossier
        FROM rendez_vous rv
        LEFT JOIN patients p ON p.id = rv.patient_id
        LEFT JOIN services s ON s.id = rv.service_id
@@ -360,7 +486,6 @@ async function afficherRoutageRdv(req, res) {
     }
     const rdv = rdvRes.rows[0];
 
-    // Médecins du service, avec indication de disponibilité (compte affectations temporaires actives + statut "disponible")
     const medecinsRes = await pool.query(
       `SELECT u.*,
         EXISTS (
@@ -385,7 +510,6 @@ async function afficherRoutageRdv(req, res) {
     res.redirect('/accueil/rendez-vous/a-router');
   }
 }
-
 /** Confirme le routage d'une réservation en ligne vers un médecin disponible */
 async function routerRdv(req, res) {
   const { medecin_id } = req.body;
@@ -397,6 +521,26 @@ async function routerRdv(req, res) {
     }
     const medecin = medRes.rows[0];
 
+    const rdvActuelRes = await pool.query('SELECT * FROM rendez_vous WHERE id = $1', [req.params.id]);
+    if (rdvActuelRes.rowCount === 0) {
+      req.flash('erreur', 'Réservation introuvable.');
+      return res.redirect('/accueil/rendez-vous/a-router');
+    }
+    const rdvActuel = rdvActuelRes.rows[0];
+
+    const conflitRes = await pool.query(
+      `SELECT id FROM rendez_vous
+       WHERE medecin_id = $1 AND id != $2
+         AND statut NOT IN ('annule', 'termine')
+         AND date_heure BETWEEN $3::timestamptz - INTERVAL '20 minutes' AND $3::timestamptz + INTERVAL '20 minutes'
+       LIMIT 1`,
+      [medecin_id, req.params.id, rdvActuel.date_heure]
+    );
+    if (conflitRes.rowCount > 0) {
+      req.flash('erreur', `Dr. ${medecin.prenom} ${medecin.nom} a déjà un rendez-vous sur ce créneau. Veuillez choisir un autre médecin ou un autre horaire.`);
+      return res.redirect(`/accueil/rendez-vous/${req.params.id}/router`);
+    }
+
     const rdvRes = await pool.query(
       `UPDATE rendez_vous SET medecin_id = $1, statut = 'route_vers_medecin', route_par = $2, date_routage = NOW()
        WHERE id = $3 RETURNING *`,
@@ -404,7 +548,6 @@ async function routerRdv(req, res) {
     );
     const rdv = rdvRes.rows[0];
 
-    // Le médecin choisi est notifié et doit confirmer
     await notifierUtilisateur(
       medecin_id,
       'Nouveau rendez-vous à confirmer',
@@ -421,8 +564,10 @@ async function routerRdv(req, res) {
   }
 }
 
+
 module.exports = {
   dashboard, listePatients, afficherFormulairePatient, creerPatient, afficherPatient,
-  rechercherParQrCode, fileAttente, changerStatutRdv, afficherPaiements, encaisserPaiement,
-  rdvARouter, afficherRoutageRdv, routerRdv
+  rechercherParQrCode, fileAttente, tousLesRendezVous, changerStatutRdv, afficherPaiements, encaisserPaiement,
+  rdvARouter, afficherRoutageRdv, routerRdv,
+  afficherScannerDossier, genererDossierDepuisScan, envoyerDossierAuMedecin
 };

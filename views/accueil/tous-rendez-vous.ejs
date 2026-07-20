@@ -1,0 +1,61 @@
+<div class="page-header">
+    <h1>Tous les rendez-vous</h1>
+    <a href="/accueil/rendez-vous" class="btn btn-ghost">Voir uniquement aujourd'hui</a>
+</div>
+
+<div class="card">
+    <% if (rendezVous.length===0) { %>
+        <p class="empty-state">Aucun rendez-vous à venir.</p>
+        <% } else { %>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date / Heure</th>
+                        <th>Patient</th>
+                        <th>Téléphone</th>
+                        <th>Service</th>
+                        <th>Médecin</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% rendezVous.forEach(rv=> { %>
+                        <tr>
+                            <td>
+                                <%= new Date(rv.date_heure).toLocaleString('fr-FR', { dateStyle: 'short' ,
+                                    timeStyle: 'short' }) %>
+                            </td>
+                            <td>
+                                <%= rv.prenom_patient %>
+                                    <%= rv.nom_patient %>
+                            </td>
+                            <td>
+                                <%= rv.telephone_patient || 'N/C' %>
+                            </td>
+                            <td>
+                                <%= rv.service_nom || 'N/C' %>
+                            </td>
+                            <td>
+                                <% if (rv.medecin_nom) { %>
+                                    Dr. <%= rv.medecin_prenom %>
+                                        <%= rv.medecin_nom %>
+                                            <% } else { %>
+                                                <span class="badge badge-warning">Non assigné</span>
+                                                <% } %>
+                            </td>
+                            <td>
+                                <span
+                                    class="badge badge-<%= rv.statut === 'a_router' ? 'warning' : (rv.statut === 'confirme' || rv.statut === 'route_vers_medecin' ? 'success' : 'default') %>">
+                                    <%= rv.statut.replace(/_/g, ' ' ) %>
+                                </span>
+                                <% if (rv.statut==='a_router' ) { %>
+                                    <a href="/accueil/rendez-vous/<%= rv.id %>/router" style="margin-left:.5rem">Router
+                                        →</a>
+                                    <% } %>
+                            </td>
+                        </tr>
+                        <% }) %>
+                </tbody>
+            </table>
+            <% } %>
+</div>

@@ -8,24 +8,69 @@
  *  5. Récapitulatif et validation
  */
 const dayjs = require('dayjs');
+const bcrypt = require('bcryptjs');
 const { pool } = require('../config/database');
 const { detecterService, QUESTIONNAIRES } = require('../utils/moteurOrientation');
 const { envoyerEmail } = require('../utils/email');
 const { envoyerSMS } = require('../utils/sms');
 const { notifierRole } = require('../utils/notifications');
+const { genererNumeroDossier } = require('../utils/numerotation');
+const { genererQRCodePatient } = require('../utils/qrcode');
+
+
+/** Icone affichee pour chaque code de service sur la page d'accueil */
+const ICONES_SERVICES = {
+  URGENCES: '🚨',
+  CARDIOLOGIE: '❤️',
+  PEDIATRIE: '👶',
+  GYNECOLOGIE: '🤰',
+  OPHTALMOLOGIE: '👁️',
+  ORTHOPEDIE: '🦴',
+  NEUROLOGIE: '🧠',
+  PSYCHIATRIE: '💆',
+  LABORATOIRE: '🔬',
+  MEDECINE_GENERALE: '🩺'
+};
+
+/** Services affiches sur l'accueil si la base de donnees n'en renvoie aucun */
+const SERVICES_PAR_DEFAUT = [
+  { code: 'MEDECINE_GENERALE', nom: 'Medecine generale', description: 'Consultations, bilans, prescriptions' },
+  { code: 'GYNECOLOGIE', nom: 'Gynecologie / Maternite', description: 'Suivi grossesse, accouchement' },
+  { code: 'PEDIATRIE', nom: 'Pediatrie', description: 'Soins enfants, vaccinations' },
+  { code: 'LABORATOIRE', nom: 'Laboratoire', description: 'Analyses biologiques' },
+  { code: 'CARDIOLOGIE', nom: 'Cardiologie', description: 'ECG, hypertension' },
+  { code: 'ORTHOPEDIE', nom: 'Orthopedie', description: 'Fractures, entorses' }
+];
+
+/** Ajoute l'icone correspondante a chaque service, pour l'affichage */
+function ajouterIcones(listeServices) {
+  return listeServices.map(function (s) {
+    return {
+      code: s.code,
+      nom: s.nom,
+      description: s.description,
+      icone: ICONES_SERVICES[s.code] || '🏥'
+    };
+  });
+}
 
 /** Page d'accueil publique (inspirée Maiia) */
 async function afficherAccueil(req, res) {
   try {
     const servicesRes = await pool.query('SELECT * FROM services WHERE actif = TRUE ORDER BY nom');
+    const listeServices = servicesRes.rows.length > 0 ? servicesRes.rows : SERVICES_PAR_DEFAUT;
     res.render('public/accueil', {
       title: 'Accueil',
       layout: 'partials/layout-public',
-      services: servicesRes.rows
+      services: ajouterIcones(listeServices)
     });
   } catch (err) {
     console.error('[Public] Erreur chargement accueil :', err);
-    res.render('public/accueil', { title: 'Accueil', layout: 'partials/layout-public', services: [] });
+    res.render('public/accueil', {
+      title: 'Accueil',
+      layout: 'partials/layout-public',
+      services: ajouterIcones(SERVICES_PAR_DEFAUT)
+    });
   }
 }
 
@@ -164,7 +209,7 @@ function traiterCreneauEtCoordonnees(req, res) {
 
   const {
     medecin_id, date_rdv, heure_rdv, type_rdv,
-    nom, prenom, telephone, email, date_naissance
+    nom, prenom, telephone, email, date_naissance, sexe
   } = req.body;
 
   Object.assign(req.session.reservationEnCours, {
@@ -175,9 +220,9 @@ function traiterCreneauEtCoordonnees(req, res) {
     prenomProvisoire: prenom,
     telephoneProvisoire: telephone,
     emailProvisoire: email,
-    dateNaissanceProvisoire: date_naissance
+    dateNaissanceProvisoire: date_naissance,
+    sexeProvisoire: sexe || null
   });
-
   // Mémorise le téléphone dans la session pour pré-remplir automatiquement
   // une éventuelle prochaine réservation (corrige la perte d'info signalée).
   req.session.dernierPatientTelephone = telephone;
@@ -197,10 +242,64 @@ async function validerReservation(req, res) {
   }
 
   try {
-    // Si l'utilisateur est connecté en tant que patient, on rattache directement son patient_id
-    const patientId = (req.session.utilisateur && req.session.utilisateur.role === 'patient')
+    let patientId = (req.session.utilisateur && req.session.utilisateur.role === 'patient')
       ? req.session.utilisateur.patientId
       : null;
+    let compteAutoCree = null;
+
+    if (!patientId && r.telephoneProvisoire) {
+      const existantRes = await pool.query(
+        'SELECT id FROM patients WHERE telephone = $1 ORDER BY created_at DESC LIMIT 1',
+        [r.telephoneProvisoire]
+      );
+
+      if (existantRes.rowCount > 0) {
+        patientId = existantRes.rows[0].id;
+      } else if (r.emailProvisoire && r.sexeProvisoire) {
+        const emailNormalise = r.emailProvisoire.trim().toLowerCase();
+        const emailExistant = await pool.query('SELECT id FROM utilisateurs WHERE email = $1', [emailNormalise]);
+
+        if (emailExistant.rowCount === 0) {
+          const client = await pool.connect();
+          try {
+            await client.query('BEGIN');
+            const motDePasseGenere = Math.random().toString(36).slice(-10);
+            const motDePasseHash = await bcrypt.hash(motDePasseGenere, 10);
+
+            const utilisateurRes = await client.query(
+              `INSERT INTO utilisateurs (role, nom, prenom, email, telephone, mot_de_passe_hash, sexe, date_naissance, doit_changer_mdp)
+               VALUES ('patient', $1, $2, $3, $4, $5, $6, $7, TRUE) RETURNING id`,
+              [r.nomProvisoire, r.prenomProvisoire, emailNormalise, r.telephoneProvisoire, motDePasseHash, r.sexeProvisoire, r.dateNaissanceProvisoire || null]
+            );
+            const utilisateurId = utilisateurRes.rows[0].id;
+            const numeroDossier = await genererNumeroDossier();
+
+            const patientRes = await client.query(
+              `INSERT INTO patients (numero_dossier, utilisateur_id, nom, prenom, sexe, date_naissance, telephone, email)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, uuid`,
+              [numeroDossier, utilisateurId, r.nomProvisoire, r.prenomProvisoire, r.sexeProvisoire, r.dateNaissanceProvisoire || null, r.telephoneProvisoire, emailNormalise]
+            );
+            patientId = patientRes.rows[0].id;
+            const patientUuid = patientRes.rows[0].uuid;
+
+            await client.query('INSERT INTO dossiers_medicaux (patient_id) VALUES ($1)', [patientId]);
+            await client.query('COMMIT');
+
+            try {
+              const qrPath = await genererQRCodePatient(patientUuid, numeroDossier);
+              await pool.query('UPDATE patients SET qr_code_path = $1 WHERE id = $2', [qrPath, patientId]);
+            } catch (eQr) { console.error('[Réservation] QR code non généré :', eQr.message); }
+
+            compteAutoCree = { email: emailNormalise, motDePasse: motDePasseGenere, numeroDossier };
+          } catch (eCreation) {
+            await client.query('ROLLBACK');
+            console.error('[Réservation] Erreur création automatique du compte patient :', eCreation);
+          } finally {
+            client.release();
+          }
+        }
+      }
+    }
 
     // Calcul du numéro dans la file d'attente du jour pour ce service
     const fileRes = await pool.query(
@@ -234,14 +333,20 @@ async function validerReservation(req, res) {
     const heureFormatee = dayjs(r.dateHeure).format('DD/MM/YYYY à HH:mm');
     const messageConfirmation = `CSI Nkolfoulou : Votre demande de rendez-vous au service ${r.serviceNom} pour le ${heureFormatee} est enregistrée. Elle sera confirmée par notre accueil sous peu.`;
 
-    if (r.telephoneProvisoire) {
-      await envoyerSMS(r.telephoneProvisoire, messageConfirmation);
-    }
     if (r.emailProvisoire) {
       await envoyerEmail(r.emailProvisoire, 'Demande de rendez-vous reçue - CSI Nkolfoulou', `<p>${messageConfirmation}</p>`);
     }
 
-    // L'accueil est notifié qu'une nouvelle réservation en ligne attend d'être routée
+    if (compteAutoCree) {
+      const messageCompte = `Un compte patient a été créé automatiquement pour vous sur CSI Nkolfoulou.<br>
+        Identifiant : <strong>${compteAutoCree.email}</strong><br>
+        Mot de passe temporaire : <strong>${compteAutoCree.motDePasse}</strong><br>
+        Numéro de dossier : <strong>${compteAutoCree.numeroDossier}</strong><br>
+        Merci de vous connecter et de changer votre mot de passe dès que possible.`;
+      await envoyerEmail(compteAutoCree.email, 'Votre compte patient CSI Nkolfoulou', `<p>${messageCompte}</p>`);
+    }
+
+    // L'accueil est notifié
     await notifierRole(
       'accueil',
       'Nouvelle réservation en ligne',
@@ -257,7 +362,8 @@ async function validerReservation(req, res) {
       numeroFile,
       dateHeure: heureFormatee,
       serviceNom: r.serviceNom,
-      rdvId
+      rdvId,
+      compteAutoCree
     });
   } catch (err) {
     console.error('[Réservation] Erreur validation finale :', err);

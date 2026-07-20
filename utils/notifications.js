@@ -67,12 +67,15 @@ async function notifierRole(role, titre, message, lien = null) {
   }
 }
 
-/** Compte les notifications non lues d'un utilisateur (pour la cloche) */
-async function compterNonLues(utilisateurId) {
+/** Compte les notifications non lues d'un utilisateur (pour la cloche).
+ *  patientId est fourni en plus pour les comptes patients, car certaines notifications
+ *  (résultats, RDV confirmé...) sont enregistrées via notifierPatient() sous une colonne différente. */
+async function compterNonLues(utilisateurId, patientId = null) {
   try {
     const res = await pool.query(
-      'SELECT COUNT(*) AS total FROM notifications WHERE destinataire_utilisateur_id = $1 AND lue = FALSE',
-      [utilisateurId]
+      `SELECT COUNT(*) AS total FROM notifications
+       WHERE lue = FALSE AND (destinataire_utilisateur_id = $1 OR destinataire_patient_id = $2)`,
+      [utilisateurId, patientId]
     );
     return parseInt(res.rows[0].total, 10);
   } catch (err) {
@@ -80,12 +83,14 @@ async function compterNonLues(utilisateurId) {
   }
 }
 
-/** Liste les dernières notifications d'un utilisateur */
-async function listerNotifications(utilisateurId, limite = 20) {
+/** Liste les dernières notifications d'un utilisateur (voir note ci-dessus pour patientId) */
+async function listerNotifications(utilisateurId, limite = 20, patientId = null) {
   try {
     const res = await pool.query(
-      'SELECT * FROM notifications WHERE destinataire_utilisateur_id = $1 ORDER BY created_at DESC LIMIT $2',
-      [utilisateurId, limite]
+      `SELECT * FROM notifications
+       WHERE destinataire_utilisateur_id = $1 OR destinataire_patient_id = $3
+       ORDER BY created_at DESC LIMIT $2`,
+      [utilisateurId, limite, patientId]
     );
     return res.rows;
   } catch (err) {
@@ -93,22 +98,24 @@ async function listerNotifications(utilisateurId, limite = 20) {
   }
 }
 
-async function marquerLue(notificationId, utilisateurId) {
+async function marquerLue(notificationId, utilisateurId, patientId = null) {
   try {
     await pool.query(
-      'UPDATE notifications SET lue = TRUE WHERE id = $1 AND destinataire_utilisateur_id = $2',
-      [notificationId, utilisateurId]
+      `UPDATE notifications SET lue = TRUE
+       WHERE id = $1 AND (destinataire_utilisateur_id = $2 OR destinataire_patient_id = $3)`,
+      [notificationId, utilisateurId, patientId]
     );
   } catch (err) {
     console.error('[Notifications] Erreur marquerLue :', err.message);
   }
 }
 
-async function marquerToutesLues(utilisateurId) {
+async function marquerToutesLues(utilisateurId, patientId = null) {
   try {
     await pool.query(
-      'UPDATE notifications SET lue = TRUE WHERE destinataire_utilisateur_id = $1 AND lue = FALSE',
-      [utilisateurId]
+      `UPDATE notifications SET lue = TRUE
+       WHERE lue = FALSE AND (destinataire_utilisateur_id = $1 OR destinataire_patient_id = $2)`,
+      [utilisateurId, patientId]
     );
   } catch (err) {
     console.error('[Notifications] Erreur marquerToutesLues :', err.message);

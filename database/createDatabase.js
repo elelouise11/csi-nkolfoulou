@@ -1,50 +1,94 @@
-/**
- * Crée la base de données PostgreSQL si elle n'existe pas encore.
- * Se connecte à la base système "postgres" pour pouvoir exécuter CREATE DATABASE,
- * puis se déconnecte (CREATE DATABASE ne peut pas être exécuté dans une transaction
- * ni à l'intérieur d'un script multi-instructions classique).
- *
- * Usage : npm run db:create
- */
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const { Client } = require('pg');
 
-const DB_NAME = process.env.DB_NAME || 'hopital_nkolfoulou';
-
-async function main() {
-  const client = new Client({
+function getClientConfig() {
+  if (process.env.DATABASE_URL) {
+    return {
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false }
+    };
+  }
+  return {
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT, 10) || 5432,
-    database: 'postgres', // base système toujours présente
+    database: process.env.DB_NAME || 'hopital_nkolfoulou',
     user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
     ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
-  });
+  };
+}
+
+async function main() {
+  const schemaPath = path.join(__dirname, 'schema.sql');
+  const sql = fs.readFileSync(schemaPath, 'utf8');
+  const client = new Client(getClientConfig());
 
   try {
     await client.connect();
-    console.log('[Connexion] Connecté au serveur PostgreSQL avec succès.');
+    console.log('[Migration] Connecté à la base de données.');
+    console.log('[Migration] Application du schéma SQL...');
 
-    const checkRes = await client.query(
-      'SELECT 1 FROM pg_database WHERE datname = $1',
-      [DB_NAME]
-    );
+    const instructions = splitSQL(sql);
+    let ok = 0, skip = 0, erreur = 0;
 
-    if (checkRes.rowCount > 0) {
-      console.log(`[Info] La base de données "${DB_NAME}" existe déjà. Aucune action nécessaire.`);
-    } else {
-      // Le nom de la base est contrôlé par nous (variable d'environnement), pas par
-      // une entrée utilisateur externe non validée : l'interpolation directe est sûre ici.
-      await client.query(`CREATE DATABASE "${DB_NAME}" ENCODING 'UTF8'`);
-      console.log(`[Succès] Base de données "${DB_NAME}" créée avec succès.`);
+    for (const instruction of instructions) {
+      const stmt = instruction.trim();
+      if (!stmt) continue;
+      try {
+        await client.query(stmt);
+        ok++;
+      } catch (err) {
+        const codesOk = ['42710', '42P07', '42701', '23505', '42P06'];
+        if (codesOk.includes(err.code)) {
+          skip++;
+        } else {
+          console.error('[Migration] Erreur : ' + err.code + ' — ' + err.message);
+          erreur++;
+        }
+      }
     }
+
+    console.log('[Migration] Terminé : ' + ok + ' OK, ' + skip + ' ignorées, ' + erreur + ' erreurs.');
+    if (erreur > 0) process.exitCode = 1;
   } catch (err) {
-    console.error('[Erreur] Impossible de créer la base de données :', err.message);
-    console.error('  -> Vérifiez que le service PostgreSQL est démarré et que DB_USER/DB_PASSWORD dans .env sont corrects.');
+    console.error('[Migration] ÉCHEC connexion :', err.message);
     process.exitCode = 1;
   } finally {
     await client.end();
   }
+}
+
+function splitSQL(sql) {
+  const instructions = [];
+  let current = '';
+  let inDollarBlock = false;
+  let dollarTag = '';
+  const lines = sql.split('\n');
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!inDollarBlock) {
+      const dollarMatch = trimmed.match(/\$(\w*)\$/);
+      if (dollarMatch && (trimmed.startsWith('DO') || current.toUpperCase().includes('DO '))) {
+        inDollarBlock = true;
+        dollarTag = '$' + dollarMatch[1] + '$';
+      }
+    } else {
+      if (line.includes(dollarTag)) {
+        inDollarBlock = false;
+        dollarTag = '';
+      }
+    }
+    current += line + '\n';
+    if (!inDollarBlock && trimmed.endsWith(';')) {
+      instructions.push(current.trim());
+      current = '';
+    }
+  }
+  if (current.trim()) instructions.push(current.trim());
+  return instructions;
 }
 
 main();

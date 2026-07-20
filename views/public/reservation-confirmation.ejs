@@ -13,24 +13,50 @@
       <p class="res-card-subtitle">Votre demande a bien été transmise à notre accueil.</p>
 
       <div class="conf-details">
-        <div class="conf-detail"><span>📋 Service</span><strong><%= serviceNom %></strong></div>
-        <div class="conf-detail"><span>📅 Date et heure souhaitées</span><strong><%= dateHeure %></strong></div>
-        <div class="conf-detail"><span>🔢 Numéro de file</span><strong class="conf-file-num">#<%= numeroFile %></strong></div>
+        <div class="conf-detail"><span>📋 Service</span><strong>
+            <%= serviceNom %>
+          </strong></div>
+        <div class="conf-detail"><span>📅 Date et heure souhaitées</span><strong>
+            <%= dateHeure %>
+          </strong></div>
+        <div class="conf-detail"><span>🔢 Numéro de file</span><strong class="conf-file-num">#<%= numeroFile %></strong>
+        </div>
       </div>
 
-      <div class="alert alert-success" style="margin-top:1.5rem">
-        📱 Vous recevrez un SMS de confirmation une fois que notre accueil aura validé votre rendez-vous.
-      </div>
-
-      <p class="confirmation-tip">Merci de vous présenter <strong>15 minutes avant</strong> l'heure prévue, muni(e) d'une pièce d'identité.</p>
-
-      <div class="confirmation-actions">
-        <a href="/" class="btn btn-primary">Retour à l'accueil</a>
-        <a href="/reservation/motif" class="btn btn-outline">Prendre un autre RDV</a>
-        <% if (!utilisateurConnecte) { %>
-          <a href="/inscription" class="btn btn-ghost">Créer un compte pour suivre mes RDV</a>
+      <% if (compteAutoCree) { %>
+        <div class="alert alert-info" style="margin-top:1.5rem;text-align:left">
+          🔐 <strong>Un compte patient a été créé automatiquement pour vous</strong> afin que vous puissiez suivre
+          l'état de votre réservation.<br><br>
+          Identifiant : <strong>
+            <%= compteAutoCree.email %>
+          </strong><br>
+          Mot de passe temporaire : <strong>
+            <%= compteAutoCree.motDePasse %>
+          </strong><br>
+          Numéro de dossier : <strong>
+            <%= compteAutoCree.numeroDossier %>
+          </strong><br><br>
+          Ces informations vous ont aussi été envoyées par email. Connectez-vous et changez votre mot de passe dès que
+          possible.
+          <div style="margin-top:1rem"><a href="/connexion" class="btn btn-primary btn-sm">Se connecter maintenant</a>
+          </div>
+        </div>
         <% } %>
-      </div>
+
+          <div class="alert alert-success" style="margin-top:1.5rem">
+            📱 Vous recevrez un SMS de confirmation une fois que notre accueil aura validé votre rendez-vous.
+          </div>
+
+          <p class="confirmation-tip">Merci de vous présenter <strong>15 minutes avant</strong> l'heure prévue, muni(e)
+            d'une pièce d'identité.</p>
+
+          <div class="confirmation-actions">
+            <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+            <a href="/reservation/motif" class="btn btn-outline">Prendre un autre RDV</a>
+            <% if (!utilisateurConnecte && !compteAutoCree) { %>
+              <a href="/inscription" class="btn btn-ghost">Créer un compte pour suivre mes RDV</a>
+              <% } %>
+          </div>
     </div>
   </div>
 </section>
