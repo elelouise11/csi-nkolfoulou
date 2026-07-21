@@ -35,6 +35,20 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 
 // ----------------------------------------------------------------------------
+// Confiance envers le proxy inverse (Render, Heroku, Railway, etc.)
+// ----------------------------------------------------------------------------
+// OBLIGATOIRE en production derrière un proxy : sans cette ligne, Express ignore
+// les en-têtes X-Forwarded-Proto / X-Forwarded-For envoyés par Render, donc :
+//   - il croit que la requête arrive en HTTP (alors qu'elle est en HTTPS pour
+//     l'utilisateur final) => le cookie de session "secure: true" n'est jamais
+//     correctement transmis => l'utilisateur semble déconnecté juste après
+//     s'être connecté (redirection immédiate vers /connexion) ;
+//   - express-rate-limit lève une ValidationError (ERR_ERL_UNEXPECTED_X_FORWARDED_FOR)
+//     et ne peut pas identifier correctement l'IP réelle du client.
+// "1" = on fait confiance au premier proxy directement devant l'app (celui de Render).
+app.set('trust proxy', 1);
+
+// ----------------------------------------------------------------------------
 // Sécurité HTTP de base
 // ----------------------------------------------------------------------------
 app.use(helmet({
