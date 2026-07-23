@@ -1417,3 +1417,69 @@ button:disabled {
     display: none;
   }
 }
+/* ===== RESPONSIVE MOBILE - Sidebar en tiroir (ajoute) ===== */
+#csi-hamburger-btn {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 2000;
+  width: 44px;
+  height: 44px;
+  background: #0B4F44;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 20px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+#csi-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1500;
+}
+
+@media (max-width: 900px) {
+  #csi-hamburger-btn {
+    display: flex;
+  }
+
+  body.csi-sidebar-detectee > aside,
+  body.csi-sidebar-detectee .sidebar,
+  body.csi-sidebar-detectee nav.sidebar,
+  body.csi-sidebar-detectee [class*="sidebar"] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    z-index: 1800 !important;
+    transform: translateX(-105%);
+    transition: transform 0.3s ease;
+  }
+
+  body.csi-menu-ouvert.csi-sidebar-detectee > aside,
+  body.csi-menu-ouvert.csi-sidebar-detectee .sidebar,
+  body.csi-menu-ouvert.csi-sidebar-detectee nav.sidebar,
+  body.csi-menu-ouvert.csi-sidebar-detectee [class*="sidebar"] {
+    transform: translateX(0);
+  }
+
+  body.csi-menu-ouvert #csi-overlay {
+    display: block;
+  }
+
+  body.csi-sidebar-detectee main,
+  body.csi-sidebar-detectee .contenu-principal,
+  body.csi-sidebar-detectee .main-content,
+  body.csi-sidebar-detectee [class*="content"] {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 60px !important;
+  }
+}

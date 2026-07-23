@@ -33,3 +33,28 @@
     }, 5000);
   });
 })();
+
+// ===== RESPONSIVE MOBILE - Sidebar en tiroir (ajoute) =====
+document.addEventListener('DOMContentLoaded', function () {
+  const sidebar = document.querySelector('aside, .sidebar, nav.sidebar, [class*="sidebar"]');
+  if (!sidebar) return;
+
+  document.body.classList.add('csi-sidebar-detectee');
+
+  const bouton = document.createElement('button');
+  bouton.id = 'csi-hamburger-btn';
+  bouton.setAttribute('aria-label', 'Ouvrir le menu');
+  bouton.innerHTML = '&#9776;';
+  document.body.appendChild(bouton);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'csi-overlay';
+  document.body.appendChild(overlay);
+
+  function toggleMenu() {
+    document.body.classList.toggle('csi-menu-ouvert');
+  }
+
+  bouton.addEventListener('click', toggleMenu);
+  overlay.addEventListener('click', toggleMenu);
+});
